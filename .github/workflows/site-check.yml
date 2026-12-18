@@ -149,11 +149,13 @@ jobs:
               return SITE + "/" + rel_path
 
           pages = sorted(root.rglob("*.html"))
+          checked = 0
           for page in pages:
               rel = page.relative_to(root).as_posix()
               # Screenshot wrappers and the 404 page are not indexable content pages.
               if rel == "404.html" or rel.startswith("assets/"):
                   continue
+              checked += 1
               parser = SiteParser()
               parser.feed(page.read_text(encoding="utf-8"))
 
