@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye Permission Evaluation 与 Evidence Model：Model 快照、Analysis Result、状态、覆盖、来源追溯与独立投影。"><link rel="canonical" href="https://ericann.github.io/WYE/zh/engineering/evaluation-evidence-model.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/engineering/evaluation-evidence-model.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/engineering/evaluation-evidence-model.html"><title>Evaluation & Evidence Model — Wye Engineering</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../index.html">Wye</a><nav><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../engineering/evaluation-evidence-model.html">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 03 / RESULT SEMANTICS</p><h1>Evaluation & Evidence Model。</h1><p>为什么 Wye 要分离检索事实、计算结果、来源证据与覆盖状态，以及这些契约如何构成可解释的审计结果。</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← 返回 Engineering</a></p>
+<h2>1. 三层模型，回答三个不同问题</h2>
+<ul><li><strong>PermissionModel：</strong>本次规范化请求从 Salesforce Org 采集到了哪些事实？</li><li><strong>PermissionAnalysisResult：</strong>本次执行针对某个 Scenario 和 View 计算出了什么结果？</li><li><strong>Projection：</strong>如何在不重新计算权限的前提下，将已完成结果组织为 Tree、Matrix、List 或 Summary？</li></ul>
+<p>这三者不是一个可随意变更的对象。Model 是检索快照；Analysis Result 是一次执行的语义结果；UI Projection 是对该结果的只读呈现。</p>
+<h2>2. PermissionModel：来源快照</h2>
+<p><code>PermissionModelBuilder</code> 根据已采集的来源记录构建 Model。它会规范化请求的 Object Scope，并保存 Users、Records、Assignments、PSG Components、Groups / GroupMembers、ObjectPermissions、FieldPermissions、Profiles、Describe 元数据、Roles、有效 OWD、Layouts、Record Shares 以及用户种群解析信息。</p>
+<p>Builder 不调用 Salesforce，也不计算权限。它负责构造 Provider 身份并保留来源数据。Model 的 <code>relationshipCoverage</code> 记录 Groups、Group Members、Record Shares、Role Hierarchy、Parent Records 和 OWD 等关系数据是否完整采集。</p>
+<p><code>PermissionModelService</code> 使用 Org <code>apiHost</code> 与规范化后的检索输入生成快照 Key。执行 View 和 Scenario 不属于 Model 身份：Builder 在持久化 Model 输入前会移除这两个字段。Force Refresh 会跳过已有快照读取；采集成功后仍覆盖同一个 Request Key。</p>
+<h2>3. Analysis Result：一次已完成的执行</h2>
+<p><code>PermissionAnalysisResult</code> 包含 <code>resultId</code>、创建时间、来源 <code>modelKey</code> 与 <code>apiHost</code>、Scenario、View、计算数据和 Summary。Data 包含规范化的有效 Object 结果、Provider 领域定义、Assignments、已解析的 User / Record 身份、Record × User 评估、Graph Evidence，以及供投影使用的最小数据。</p>
+<p>Result 还会区分 Requested Scope 与 Evaluated Scope。为了评估某条 Record，可能需要额外分析其父记录所属 Object，例如 ControlledByParent 链路中的父对象。这种依赖范围扩展不应被误认为用户请求范围被悄悄修改。</p>
+<h2>4. Status 与 Access 是正交维度</h2>
+<p>对于一个 Record × User 组合，Evaluation Status 表示评估器是否在足够覆盖条件下完成计算；Effective Permission Row 表示最终访问权限。两者不能合并成同一个状态枚举。</p>
+<table><thead><tr><th>Evaluation Status</th><th>访问结果</th><th>解释</th></tr></thead><tbody><tr><td>EVALUATED</td><td>Read/Edit/Delete 有值</td><td>评估完成，并在对应级别授予访问。</td></tr><tr><td>EVALUATED</td><td>全部为 false</td><td>评估完成，结果为 No Access。</td></tr><tr><td>INCOMPLETE</td><td>可能存在正向证据</td><td>部分路径可以展示，但缺失事实阻止了确定性结论。</td></tr><tr><td>UNSUPPORTED</td><td>不能得出完整结论</td><td>所需行为不在当前评估器支持模型内。</td></tr></tbody></table>
+<p>这是一个关键正确性规则：No Access 是计算出来的权限值，不是 Evaluation Status。Share 查询缺失、Owner 未解析或 Group Membership 采集不完整，都不能被转换成确定性的 No Access。</p>
+<h2>5. Coverage 在来源采集边界追踪</h2>
+<p>Coverage 附着在 Model，并继续传递到评估原因和 Summary。典型情况包括 User 身份解析不完整、Assignment 检索不完整、Group Membership 未解析、Role Hierarchy 元数据缺失、按 Object 区分的 Record Share 检索不完整、OWD 缺失，以及父记录上下文缺失。</p>
+<p>Coverage 不通过伪造空 Graph Edge 来表达。Graph 保留已知关系；Model 独立记录可能产生更多关系的采集工作是否完整。这样才能区分“查询完成且返回零行”与“无法确认实际存在什么关系”。</p>
+<h2>6. Evidence Path 与 Effective Result</h2>
+<p>每条 Record Permission 可以携带 Source ID、Source Type、来源 Object / Record、Access Level 和 RowCause。路径还可以携带 <code>pathEvaluation.eligiblePermissions</code> 与 <code>blockedReasons</code>。最终 Effective Row 是不带 Source ID 的记录，表示合并后的访问结果，而不是另一条来源。</p>
+<p><code>mergeRecordAccessEvidence()</code> 将 Evaluator 计算出的来源追溯信息写入 Graph Evidence 的 <code>recordAccessPaths</code>，并附带该 Pair 的 Status 与 Reasons。Owner 和 Role Hierarchy 的计算不会被错误伪装成普通 Graph Traversal Edge，而是以 Evaluator Evidence 的形式附加。</p>
+<h2>7. Projection 不应变成第二套计算引擎</h2>
+<p><code>PermissionTreeAssembler</code> 消费已完成的 Analysis Result Data，组装 User Access、Resource Exposure、User Compare 和 Record Exposure Tree。它不会读取实时 Model Cache，不会调用 Salesforce，也不会重新计算权限。</p>
+<p>因此 Overview、Matrix、List 和 Tree 是同一份语义结果的不同投影。UI 切换视图应改变投影，而不是仅仅为了重建展示就独立触发另一套权限计算。</p>
+<p>Result 只保留 Detached Projection 所需的最小身份和证据描述，不复制完整 Model 快照。这样既能控制 History / Result 体积，也能避免维护两套互相竞争的数据真相。</p>
+<h2>8. Audit 与可复现性</h2>
+<p>Audit 执行路径可以同时返回计算所使用的精确 Model 实例和 Analysis Result。不能在执行结束后再从可变 Cache 中“找一份看起来匹配的 Model”。这样才能将审计包绑定到本次计算真正使用的输入快照。</p>
+<p>CSV / PDF 或可打印导出应渲染已完成的 Result 与 Evidence，不应在 Export 层重新计算访问权限。导出格式、浏览器打印输出和操作系统最终 Save as PDF 是不同的验证环节。</p>
+<h2>源码契约</h2>
+<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">Permission Domain Model</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionModelBuilder.ts">PermissionModelBuilder</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionAnalysisResult.ts">PermissionAnalysisResult 与 Coverage Summary</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/RecordAccessEvidence.ts">RecordAccessEvidence</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionTreeAssembler.ts">PermissionTreeAssembler</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/permission.ts">Permission 执行主链</a></li></ul>
+<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
