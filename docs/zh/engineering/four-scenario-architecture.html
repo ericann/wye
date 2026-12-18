@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye Permission Intelligence 四场景架构：User Access、User Compare、Resource Exposure、Record Exposure 共享 Model 与 Result 契约，但使用不同用户种群。"><link rel="canonical" href="https://ericann.github.io/WYE/zh/engineering/four-scenario-architecture.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/engineering/four-scenario-architecture.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/engineering/four-scenario-architecture.html"><title>Four Scenario Architecture — Wye Engineering</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../index.html">Wye</a><nav><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../engineering/four-scenario-architecture.html">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 04 / SCENARIO DESIGN</p><h1>四种场景，共用一套分析模型。</h1><p>Wye 根据场景切换分析对象种群与投影契约，同时保持数据采集、Provider Definition 和结果语义的一致性。</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← 返回 Engineering</a></p>
+<h2>1. Scenario 是分析契约，不是另一套数据模型</h2>
+<p>Permission 执行主链先解析规范化请求、识别 View 并解析 Scenario，然后取得或构建 <code>PermissionModel</code>，计算 Provider Definition，构建关系拓扑，评估所需对象，最终生成一份 <code>PermissionAnalysisResult</code>。</p>
+<p>Model Builder 会从持久化的规范化检索输入中移除 View 和 Scenario；Analysis Result 则保留本次执行的 Scenario 与 View。这使可复用的检索事实与针对这些事实提出的问题彼此分离。</p>
+<h2>2. 四种场景使用不同的用户种群</h2>
+<table><thead><tr><th>场景</th><th>User Population</th><th>目标</th></tr></thead><tbody><tr><td>User Access</td><td>明确输入的 Users</td><td>解释一个或多个选定用户的 Provider 分配与有效访问。</td></tr><tr><td>User Compare</td><td>恰好两个不同的 Input Users</td><td>对齐两个 User Access 投影，识别相同、不同与部分不完整分支。</td></tr><tr><td>Resource Exposure</td><td>被请求 Provider Scope 覆盖的 Assignment Users</td><td>查明哪些用户通过选定 Object / Provider Scope 获得权限。</td></tr><tr><td>Record Exposure</td><td>Input Users 加上从 Record Context 发现的 Users</td><td>评估谁可以访问请求的 Records，并保留每条路径的来源。</td></tr></tbody></table>
+<p><code>resolvePermissionUserPopulation()</code> 将 Input、Provider Assignment 和 Record Context 三类集合独立维护。Assignment 检索不能扩大 Record Exposure；Record Context 也不能扩大 Resource Exposure。这是计算正确性边界，不只是 UI 过滤条件。</p>
+<h2>3. User Access</h2>
+<p>User Access 消费明确输入的 User IDs。分析过程解析用户身份和 Assignments，计算 Provider 级 Object / Field Definition，将选定 Provider 合并为 User Effective 权限；如果请求包含 Records，也会评估相关记录上下文。Tree 投影为 User → Profile / Permission Set / PSG → 组件 Provider 与资源；相关场景还会包含 Record 结果。</p>
+<p>Payload Parser 和 Scenario Validation 负责执行场景输入约束。该场景回答的是“这个选定用户实际上拥有什么访问权限”，而不是“Org 中哪些人拥有这项权限”。</p>
+<h2>4. User Compare</h2>
+<p>User Compare 要求恰好两个不同的 Input Users。Core 分别生成两个 User Access Tree，再按语义身份对齐节点：Provider Key、Object / Field Scope 和 Record ID，而不是仅比较显示名称。</p>
+<p>每个对齐分支获得 SAME、DIFFERENT 或 PARTIAL。只有在相关用户的 Assignment 检索完整时，缺失 Provider 才能被视为确定差异。Record 评估不完整或不支持时，会传播为 PARTIAL，而不是被包装成确定不匹配。比较树在 Core 中组装，UI 不需要自行重建比较语义。</p>
+<h2>5. Resource Exposure</h2>
+<p>Resource Exposure 从限定的 Provider / Object 请求开始，解析被这些 Provider 分配的 Users。该种群与明确输入的 User 列表分开：输入 Users 可以作为 Provider Scope 的种子或约束，但结果用户种群来自匹配到的 Assignments。</p>
+<p>Tree 保留 User → Provider → Object → Field 层级。这一点很重要：扁平 Object 权限列表会隐藏究竟是哪一个已分配 Provider 提供了该能力。Provider Assignment 检索的完整性和截断情况会进入 Population Coverage Summary。</p>
+<h2>6. Record Exposure</h2>
+<p>Record Exposure 从请求的 Record IDs 出发。分析会解析每条 Record 的 Object 身份，并采集当前支持的 Evaluator 所需的 Owner、Share、Group 和 Role 上下文。用户种群由明确输入的 Users 与 Record Context 中发现的 Users 合并而成，同时保留每个用户的来源。</p>
+<p>输出结构为 Record → User。每个 User Evaluation 都包含 Status、Reasons、Effective Access 和 Evaluator 使用的 Evidence Paths。如果某条 Record 没有解析出 Users，结果就是一个空的 Record 投影；Assembler 不会拿 Group 或 Share Principal 列表冒充已经评估过的 Users。</p>
+<h2>7. 共享主链与场景化输出</h2>
+<ol><li>解析并规范化请求，校验场景专属输入条件。</li><li>根据 Org 身份与检索输入生成规范化 Model Key。</li><li>复用有效快照，或采集 Org Configuration、Users / Records、Permission Provider Facts、Describe Metadata 和 Record Context。</li><li>构建 <code>PermissionModel</code> 与 Provider Domain Identity。</li><li>计算 Provider Object / Field Definition，并按需生成 User Effective 权限。</li><li>构建共享 Permission Graph，对请求的 Record × User 组合执行 Record Access Evaluation。</li><li>解析场景 User Population，组装已完成 Result，并提供场景化投影。</li></ol>
+<p>不同场景的具体采集分支会有所不同；共同约束是所有场景消费相同的领域契约和已完成结果语义，而不是各自实现一套独立权限引擎。</p>
+<h2>8. 输入契约与支持边界</h2>
+<ul><li>User Compare 必须提供恰好两个不同的 User。</li><li>User Access / User Compare 使用明确输入用户；Resource Exposure 使用 Provider Assignment 种群；Record Exposure 使用 Input Users 加 Record Context Users。</li><li>Object Scope 统一规范化为 <code>objects</code>；Record IDs 是独立输入维度。</li><li>Permission 2.0 当前仅支持 Salesforce 内部用户。</li><li>当前不会完整重建 Sharing Rules；Restriction Rules 不在支持范围内。</li></ul>
+<h2>源码契约</h2>
+<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/permission.ts">Permission 执行主链</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionPayloadParser.ts">Payload Parser 与场景校验</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionUserPopulation.ts">Scenario Population Resolver</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionTreeAssembler.ts">Core Tree Projection 与 User Compare 对齐</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionAnalysisResult.ts">Analysis Result 契约</a></li></ul>
+<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
