@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye 如何基于 OWD、Owner、Role Hierarchy、Public Groups、Share 与父记录关系评估 Salesforce Record Access，并保留证据和覆盖状态。"><link rel="canonical" href="https://ericann.github.io/WYE/zh/engineering/record-access-evaluation.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/engineering/record-access-evaluation.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/engineering/record-access-evaluation.html"><title>Record Access Evaluation — Wye Engineering</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../index.html">Wye</a><nav><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../engineering/record-access-evaluation.html">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 02 / RECORD ACCESS</p><h1>Record Access Evaluation。</h1><p>从检索到的关系事实，到可解释的 Record × User 结果；正向路径、阻断前置条件与采集覆盖情况分别保留。</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← 返回 Engineering</a></p>
+<h2>1. Graph 表达证据拓扑，不承担最终评估</h2>
+<p><code>PermissionGraphBuilder</code> 创建 User、Role、Group、Provider、Object、OWD、Field 和 Record 等类型化节点。边表达来源关系：User → Role、Role → Parent Role、User → 已分配 Provider、GroupMember 成员关系、Provider → Object 权限、Object → OWD，以及 Share → Record。</p>
+<p>Graph 不持有业务记录，也不直接计算访问权限。它保留关系事实，Evaluator 再从同一份 <code>PermissionModel</code> 快照读取对应业务数据。即使某个端点节点缺失，GraphBuilder 仍保留已知关系边：端点缺失意味着覆盖不完整，不代表关系不存在。</p>
+<p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionGraphBuilder.ts">源码：PermissionGraphBuilder.ts</a></p>
+<h2>2. 评估单位：一个 Record × User</h2>
+<p><code>RecordAccessEvaluator.evaluate()</code> 对每个请求的 Record × User 组合生成一个 <code>RecordPermissionEvaluation</code>。结果包含 Record / Object 身份、User 身份、评估状态、原因、适用的 OWD 基线、Provider 级 Object 权限上下文，以及记录访问路径。</p>
+<p>Provider Object 权限事实从 <code>GRANTS_OBJECT_PERMISSION</code> 边收集；随后 Evaluator 通过 <code>ASSIGNED_PERMISSION_SET</code> 解析该 User 实际分配的 Provider。Object Read/Edit/Delete 与提升权限 ViewAll / ModifyAll 分别保留，作为记录访问评估的不同输入。</p>
+<h2>3. OWD 是基线，不是完整结论</h2>
+<p>OWD 以 Object 级策略节点表示，并通过 <code>GOVERNED_BY</code> 关联。Evaluator 根据 User 类型选择有效 Internal 或 External Sharing Model。当前识别的模型包括 Private、Read、ReadSelect、ReadWrite、ReadWriteTransfer、FullAccess 和 ControlledByParent。</p>
+<ul><li>支持读取的基线建立 Read 访问。</li><li>ReadWrite 与 ReadWriteTransfer 建立 Read / Edit 基线。</li><li>FullAccess 对 Delete 单独处理。</li><li>Public Read/Write/Transfer 不会自动给所有 User 授予 Delete。</li><li>ControlledByParent 将子记录判断交由父记录关系路径。</li></ul>
+<p>缺失 OWD 不会被解释为 Private。无法识别的值标记为 INCOMPLETE；明确不支持的 OWD 模型则标记为 UNSUPPORTED，而不是静默近似计算。</p>
+<h2>4. Owner 与 Role Hierarchy</h2>
+<p>记录所有权是一条独立的记录级 Edit 路径。拥有记录的 User 获得 Owner 路径；已解析的 Queue / Public Group 成员也可能获得相应的 Owner Group 路径。但 Delete 仍独立处理：成为 Group 成员并不等于成为记录 Owner。</p>
+<p>Role Hierarchy 通过 <code>PARENT_ROLE</code> 边向上追溯。当查看者 Role 是记录 Owner Role 的祖先时，才形成对应的层级访问路径，并受对象层级设置约束。对于 Custom Object，当前采集路径可能无法取得该设置；实现遵循既定产品规则，除非元数据明确关闭，否则假设层级访问开启。</p>
+<p>面向 Role 的 Share Principal 通过 Salesforce Group 记录解析：Group 类型为 Role，RelatedId 指向对应 Role。Evaluator 会处理 Role 定向共享向祖先 Role 继承的关系。</p>
+<h2>5. Public Groups 与检索到的 Share 证据</h2>
+<p>Group 成员关系通过 Graph 的 <code>MEMBER_OF_GROUP</code> 和 <code>HAS_ROLE</code> 边遍历。Evaluator 将已解析的 Principal 集合与实际检索到的 Share 证据匹配。对于 Regular Group 和 Queue，会考虑 <code>DoesIncludeBosses</code> 对管理者通过组成员继承访问的影响；System Role Group 不通过这套独立的组管理者规则处理。</p>
+<p>Share 路径保留来源身份和元数据，包括 Share ID / Principal、来源 Object 与 Record、Access Level 和 <code>RowCause</code>。Share 记录是授权路径证据，不等于重建 Org 中所有 Sharing Rule 定义。Wye 不宣称完整重建 Sharing Rules。</p>
+<h2>6. Controlled by Parent 与继承证据</h2>
+<p>当适用 OWD 为 ControlledByParent 时，Evaluator 沿 <code>PARENT_RECORD</code> 关系递归评估父记录。实现区分 Master-Detail 与当前支持的 Standard Lookup Controlled by Parent 关系，并在保留原始来源 Record 身份的同时传递父记录证据。</p>
+<p>循环检测会阻止递归父记录链被误判为完整结果。父记录上下文缺失、父记录评估未完成或发现循环，都会产生覆盖原因，而不是伪造一个拒绝访问结论。</p>
+<h2>7. Candidate Path、Eligibility 与 Effective Access</h2>
+<p>来源路径存在，不代表它一定能授予最终访问。路径可以作为证据保留，同时由 <code>pathEvaluation</code> 记录前置条件检查后的 Eligible Permissions 和 Blocked Reasons。最终有效权限则是另一条不带 Provider / Source ID 的结果记录；来源行仍然可追溯。</p>
+<p>例如，系统可以说明某条 Share 确实存在，但必要的 Object 级前置条件阻止它授予当前操作。证据存在与最终授权成功不是同一件事。</p>
+<h2>8. Status 表示覆盖情况，No Access 表示权限结果</h2>
+<table><thead><tr><th>Status</th><th>含义</th></tr></thead><tbody><tr><td><code>EVALUATED</code></td><td>计算已完成；最终结果可以有访问权限，也可以是 No Access。</td></tr><tr><td><code>INCOMPLETE</code></td><td>必要身份、元数据、关系或检索证据缺失。</td></tr><tr><td><code>UNSUPPORTED</code></td><td>所需对象、Share 或 OWD 行为超出当前评估器支持模型。</td></tr><tr><td><code>NOT_EVALUATED</code></td><td>必要输入或上下文缺失，无法开始有效评估。</td></tr><tr><td><code>NOT_FOUND</code></td><td>请求的 Record 无法解析。</td></tr></tbody></table>
+<p>如果 EVALUATED 的有效权限行中 Read / Edit / Delete 全部为 false，这是有效的 No Access 结果，不应改标为 INCOMPLETE。反过来，如果评估不完整，也不能因为没有找到正向路径就直接判定 No Access。</p>
+<h2>9. 能力边界</h2>
+<ul><li>当前不会从 Sharing Rule 定义完整重建共享规则；Evaluator 消费实际检索到的 Share 证据。</li><li>Restriction Rules 不在当前 Permission Analysis 范围内。</li><li><code>UserRecordAccess</code> 不进入默认推断链路；调用方可以主动查询并用于结果验证。</li><li>不支持的 Share Object 和 OWD 模型会显式标记，不会静默当作“没有 Share”。</li><li>Permission 2.0 当前仅支持 Salesforce 内部用户。</li></ul>
+<h2>实现与验证</h2>
+<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/RecordAccessEvaluator.ts">RecordAccessEvaluator.ts</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/RecordAccessEvidence.ts">RecordAccessEvidence.ts</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">Permission 领域契约</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/docs/testing/wye-acceptance/Wye%202.0%20Release%20Acceptance%20Report.md">Wye 2.0 发布验收报告</a></li></ul>
+<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
