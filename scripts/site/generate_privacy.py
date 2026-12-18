@@ -24,10 +24,10 @@ def render(lang: str, title: str, description: str, prefix: str) -> str:
 <meta property="og:site_name" content="Wye">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<link rel="canonical" href="https://ericann.github.io/WYE/{'zh/' if lang == 'zh-CN' else ''}privacy.html">
-<link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/privacy.html">
-<link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/privacy.html">
-<link rel="alternate" hreflang="x-default" href="https://ericann.github.io/WYE/privacy.html">
+<link rel="canonical" href="https://ericann.github.io/wye/{'zh/' if lang == 'zh-CN' else ''}privacy.html">
+<link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/privacy.html">
+<link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://ericann.github.io/wye/privacy.html">
 <title>{title}</title>
 <link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}site.css">

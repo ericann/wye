@@ -116,3 +116,64 @@ jobs:
 
           print(f"Validated {len(html_files)} HTML pages; all local links and anchors resolve.")
           PY
+      - name: Validate canonical URLs and site-absolute links
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          SITE = "https://ericann.github.io/wye"
+          root = Path("docs").resolve()
+          errors = []
+
+          class SiteParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.canonical = None
+                  self.site_links = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "link" and attrs.get("rel") == "canonical":
+                      self.canonical = attrs.get("href")
+                  for key in ("href", "src"):
+                      value = attrs.get(key)
+                      if value and value.startswith(SITE + "/"):
+                          self.site_links.append(value)
+
+          def expected_canonical(rel_path):
+              if rel_path == "index.html":
+                  return SITE + "/"
+              if rel_path.endswith("/index.html"):
+                  return SITE + "/" + rel_path[: -len("index.html")]
+              return SITE + "/" + rel_path
+
+          pages = sorted(root.rglob("*.html"))
+          for page in pages:
+              rel = page.relative_to(root).as_posix()
+              # Screenshot wrappers and the 404 page are not indexable content pages.
+              if rel == "404.html" or rel.startswith("assets/"):
+                  continue
+              parser = SiteParser()
+              parser.feed(page.read_text(encoding="utf-8"))
+
+              expected = expected_canonical(rel)
+              if not parser.canonical:
+                  errors.append(f"{rel}: missing canonical link")
+              elif parser.canonical != expected:
+                  errors.append(f"{rel}: canonical {parser.canonical} != expected {expected}")
+
+              for url in parser.site_links:
+                  tail = url[len(SITE) + 1:]
+                  target = root / tail if tail else root / "index.html"
+                  if not target.suffix:
+                      target = target / "index.html"
+                  if not target.is_file():
+                      errors.append(f"{rel}: site-absolute link has no page: {url}")
+
+          if errors:
+              print("\\n".join(errors))
+              raise SystemExit(f"Canonical validation failed with {len(errors)} issue(s).")
+
+          print(f"Validated canonical URLs and site-absolute links on {checked} pages.")
+          PY
