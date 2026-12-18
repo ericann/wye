@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye Engineering：基于源码的 Salesforce 权限解析、有效访问计算、证据模型与运行时架构技术说明。"><meta name="theme-color" content="#101b22"><link rel="canonical" href="https://ericann.github.io/WYE/zh/engineering.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/engineering.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/engineering.html"><title>工程技术 — Wye</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../site.css"></head>
+<body><header class="site-header"><a class="brand" href="./index.html">Wye</a><nav aria-label="主导航"><a href="./features.html">功能</a><a href="./documentation.html">使用文档</a><a href="./engineering.html" aria-current="page">工程技术</a><a href="./use-cases.html">应用场景</a><a href="./changelog.html">更新日志</a><a href="./blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../engineering.html" lang="en">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING / 设计与实现</p><h1>Wye 如何理解 Salesforce 访问权限。</h1><p>基于 Wye 2.0 实际实现的技术说明：领域契约、计算顺序、关系图构建、评估语义与验证证据。</p></div></section><div class="wrap content">
+<div class="callout"><strong>阅读方式。</strong> Features 介绍产品能力，Documentation 说明如何使用，Engineering 解释背后的工程机制与实现边界。每篇文章尽可能关联真实源码和验收证据；所有结论均限定于对应版本的实际实现。</div>
+<h2>Permission Intelligence 权限智能分析</h2>
+<p>Salesforce 授权并不是一张扁平的权限清单。Wye 将 Provider 身份、对象与字段权限事实、关系拓扑、记录访问证据和评估覆盖状态分别建模。目标是解释分析结论，而不是把所有来源压成无法追溯的布尔值，也不是把缺失证据误判为拒绝访问。</p>
+<article class="feature-card"><p class="meta">ENGINEERING NOTE 01 · PROVIDER CALCULATION</p><h3><a href="./engineering/permission-provider-resolution.html">Provider 解析、PSG 合并与 Muting</a></h3><p>从 Assignment 和 Permission Set Group Component 出发，追踪 Provider 级 Object / Field 权限定义的生成过程；解释为什么必须先计算组件权限，再进行组级聚合与 Muting，以及如何保留最终 Provider 身份。</p><p><a class="text-link" href="./engineering/permission-provider-resolution.html">阅读技术专题 →</a></p></article>
+<h2>实现结构</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0 30px">
+<article class="feature-card"><p class="meta">DOMAIN MODEL</p><h3>快照与身份</h3><p><code>PermissionModel</code> 是一次分析的数据快照。Provider 权限值使用 PermissionSet shadow ID 作为统一身份键；原始 Salesforce ID 则保留在 Provider 领域记录中。</p><p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">查看 permission.ts ↗</a></p></article>
+<article class="feature-card"><p class="meta">CALCULATION</p><h3>权限定义计算</h3><p><code>PermissionDefService</code> 负责规范化 Provider 范围，并计算 Provider 级 Object / Field 权限事实。它不负责选择用户实际拥有的 Provider，也不负责记录访问评估。</p><p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionDefService.ts">查看 PermissionDefService ↗</a></p></article>
+<article class="feature-card"><p class="meta">OPERATORS</p><h3>Merge 与 Muting 算子</h3><p>Object 与 Field 使用各自的布尔 Merge / Mute 算子，避免把对象级 CRUD 能力与字段级 Read / Edit 混为一谈。</p><p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionOperator.ts">查看 PermissionOperator ↗</a></p></article>
+<article class="feature-card"><p class="meta">RELATIONSHIPS</p><h3>权限关系图</h3><p><code>PermissionGraphBuilder</code> 将 User、Provider、Role、Group、Object、Field、Record 和 OWD 表达为节点，将来源关系表达为边。Graph 拓扑本身并不等于权限计算。</p><p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionGraphBuilder.ts">查看 PermissionGraphBuilder ↗</a></p></article>
+</div>
+<h2>工程原则</h2>
+<ul>
+<li><strong>保留来源身份。</strong> Provider 级权限值保留 Provider shadow ID；跨 Provider 合并后的 User Effective 是独立结果，不覆盖来源事实。</li>
+<li><strong>分离计算域。</strong> Object / Field 权限定义与 Record Access 评估由不同职责处理。</li>
+<li><strong>明确计算顺序。</strong> 字段继承与 ViewAllFields 规则先在组件 Provider 内完成，再执行 PSG 聚合和 Muting。</li>
+<li><strong>不要从缺失节点推断关系不存在。</strong> Graph 边表达来源关系事实；端点节点缺失意味着图数据不完整，不代表关系不存在。</li>
+<li><strong>显式表达评估覆盖。</strong> 已完成计算且结果为 No Access，与证据不完整或模型不支持，是不同状态。</li>
+</ul>
+<h2>验证与证据</h2>
+<p>Wye 2.0 发布验收报告记录了实际执行的检查、真实 Org 观察、测试覆盖和遗留限制，并明确区分已执行、Blocked 和未验证项目；报告没有宣称计划矩阵中的所有用例均已覆盖。</p>
+<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/docs/testing/wye-acceptance/Wye%202.0%20Release%20Acceptance%20Report.md">Wye 2.0 发布验收报告 ↗</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/docs/testing/wye-acceptance/ACCEPTANCE-OVERVIEW.md">验收总览与计划测试矩阵 ↗</a></li></ul>
+<div class="callout"><strong>范围边界。</strong> 本专区描述 Wye 2.0 当前实现，不代表 Wye 完整复现 Salesforce 的所有授权机制。Record Exposure 受评估器支持的模型和实际检索证据约束；当前不会完整重建 Sharing Rules，Restriction Rules 不在 Permission Analysis 范围内。Permission 2.0 当前仅支持内部用户。</div>
+</div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
