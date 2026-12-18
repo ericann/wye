@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye Workspace 运行时架构：Org 级 Session、不可变 apiHost 上下文、Core WorkContext、绑定式 Salesforce Service 与独立 UI。"><link rel="canonical" href="https://ericann.github.io/WYE/zh/engineering/workspace-runtime-architecture.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/engineering/workspace-runtime-architecture.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/engineering/workspace-runtime-architecture.html"><title>Workspace Runtime Architecture — Wye Engineering</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../index.html">Wye</a><nav><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../engineering/workspace-runtime-architecture.html">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 05 / MULTI-ORG RUNTIME</p><h1>Workspace Runtime Architecture。</h1><p>在多个 Salesforce Org 之间使用同一个 Workspace：明确的 Org 身份、隔离的 Session、绑定式 Service，以及由 Core 管理的 Work Context。</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← 返回 Engineering</a></p>
+<h2>1. Multi-Org 是运行时隔离边界，不是多个登录标签页</h2>
+<p>Wye 将每个 Salesforce Org 视为可独立寻址的执行目标。Org 的 <code>apiHost</code> 是 SessionService、Model Cache Key 和绑定式 Salesforce Service 使用的路由身份。Alias 与 Group 是展示和组织元数据，不能替代 Org 路由 Key。</p>
+<p>因此，功能操作必须携带其目标 Org 身份，不能在操作开始后悄悄跟随用户后来切换到的 Active Org。</p>
+<h2>2. SessionService 负责 Active Org 选择与 Session 生命周期</h2>
+<p><code>SessionService</code> 使用 <code>apiHost</code> 作为 Key 管理运行时 <code>Session</code> 资源。对外公开的状态刻意保持轻量：当前 <code>apiHost</code>，以及包含 <code>apiHost</code>、<code>alias</code>、<code>group</code> 和 <code>expired</code> 的 Org 描述列表。OAuth Token 和 Session 实例不会通过该 UI State 契约暴露。</p>
+<p>重新注册或重新授权 Org 时，会保留已有 Alias / Group 元数据。Org 切换通过队列串行执行，并使用 Request ID 防止较早排队的选择覆盖较新的选择。移除 Org 时，会使较早的待执行选择失效，只清理该 Org 的 Storage Namespace、Token 记录和运行时 Session；如果被移除的是当前 Active Org，才会选择剩余 Org 中的一个。</p>
+<p><code>Session</code> 对象持有 Token 并负责 Refresh。遇到终止性 Refresh 失败时，会将 Token 标记为 Expired 并持久化。业务消费者通过 SessionService 解析凭据，而不是自行管理 Token 生命周期。</p>
+<h2>3. WorkContext 在操作创建时捕获 Org</h2>
+<p>Core 的 <code>WorkContext</code> 是一个内存中的业务上下文存储，与 Core Kernel Context 和 UI 生命周期刻意解耦。其契约记录 Context ID、可选 Parent Context ID、Type、Scenario、Model 和 Org <code>apiHost</code>，并保存该上下文的数据。</p>
+<p>创建 Context 时，<code>apiHost</code> 只解析一次：显式传入的 Org 优先；否则捕获当前 Active Org。空或无效的 Org 身份会被拒绝。保存后的值不会跟随后续 Session 切换。这是长流程隔离的关键保证：用户切换 Active Org，不会改变已经创建的操作所绑定的 Org。</p>
+<p>Child Context 通过 <code>parentContextId</code> 保留来源链路，但其 Data 独立存储。Parent Link 是元数据，不代表自动继承父上下文数据。Store 支持 Listener 和显式 Retain / Release；当 Context 数量超过配置上限时，会清理未保留且无人监听的历史上下文。</p>
+<h2>4. Salesforce Service 绑定到确定的 Org</h2>
+<p><code>SfServiceFactory.create(apiHost)</code> 可以直接根据明确的 Org 创建绑定式 Service。<code>createForContext(contextId)</code> 则读取 WorkContext 已捕获的 Org，并创建相同的绑定式 Service。绑定后的 Client 会拒绝将请求覆盖到另一个不同的 <code>apiHost</code>。</p>
+<p>这避免了一类常见的多租户错误：组件为 Org A 启动操作，用户随后切换 Active Org 到 B，后续请求却意外发往 B。Context-bound Service 在整个操作生命周期内始终绑定到 A。</p>
+<h2>5. Core 管理业务上下文，UI 管理呈现</h2>
+<p><code>WorkContextAccess</code> 定义在 Core Contracts 中。Core 不依赖 UI Core 来创建、读取或更新业务上下文。UI 层可以适配该契约，但规范的 Context 身份和 Org 关联始终由 Core 管理。</p>
+<p>对于 Wye Workspace 的不同界面入口，这形成了清晰分工：Core 和 Manager 负责业务操作与数据；UI 呈现选定上下文，并通过宿主集成触发允许的操作。UI 不应自行创建第二套权限模型，不应通过读取当前 Org 选择来重新绑定已有 Context，也不应独立重算 Core Result。</p>
+<h2>6. Org Identity、Model Identity 和 Work Identity 各不相同</h2>
+<ul><li><strong>Org Identity：</strong><code>apiHost</code>，Salesforce 执行目标。</li><li><strong>Model Identity：</strong>以 <code>apiHost</code> 为范围的规范化检索请求 Key，用于复用来源快照。</li><li><strong>WorkContext Identity：</strong>一次业务操作或关联工作流的 Context ID，包含可选 Parent Lineage 和已捕获的 Org 身份。</li><li><strong>Analysis Result Identity：</strong>一次已完成分析执行的 Result ID，以及来源 Model Key、Scenario 和 View。</li></ul>
+<p>这些标识回答不同问题，不能混为一谈。同一份 Model 可以作为来源数据被复用，而不同 Work Context 或 Scenario Execution 仍然保留各自的生命周期和结果身份。</p>
+<h2>7. 运行时保证与边界</h2>
+<ul><li>暴露给 UI 的 Session State 不包含 OAuth 凭据。</li><li>Org 切换和移除经过串行化，避免过期选择造成竞态。</li><li>WorkContext 创建时捕获 Org，不是指向当前 Session 的动态指针。</li><li>通过 WorkContext 创建的 Salesforce Service 会拒绝跨 Org 覆盖。</li><li>WorkContext 是带上限清理策略的内存存储，不是持久化数据库。</li><li>Parent Context ID 只表达来源链路；Child Context Data 不会自动继承。</li></ul>
+<h2>源码契约</h2>
+<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/work/contracts.ts">WorkContext Contracts</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/work/WorkContext.ts">WorkContext 实现</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/session/SessionService.ts">SessionService</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/session/Session.ts">Session</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/sf/SfServiceFactory.ts">SfServiceFactory</a></li></ul>
+<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
