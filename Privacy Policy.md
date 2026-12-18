@@ -1,6 +1,6 @@
 # Privacy Policy for Wye — Salesforce Workspace
-**Last Updated:** [Oct 31 2026]
-**Effective Date:** [Oct 31 2026]
+**Last Updated:** 2026-12-18
+**Effective Date:** 2026-12-18
 
 This Privacy Policy explains how **Wye — Salesforce Workspace** ("Wye", "the Extension", "we", "us", or "our") handles your information. Wye is committed to protecting your privacy and ensuring you have a secure experience while diagnosing Salesforce permissions.
 本隐私政策解释了 **Wye — Salesforce Workspace**（以下简称“Wye”或“本扩展”）如何处理您的信息。Wye 致力于保护您的隐私，并确保您在诊断 Salesforce 权限时享有安全的体验。
@@ -15,16 +15,21 @@ This Privacy Policy explains how **Wye — Salesforce Workspace** ("Wye", "the E
 Wye uses the **OAuth 2.0 PKCE (Proof Key for Code Exchange)** flow to authenticate you securely via Salesforce. We do not collect, see, or store your Salesforce username or password. 
 Wye 使用 **OAuth 2.0 PKCE** 标准流程通过 Salesforce 进行安全身份验证。我们绝不会收集、查看或存储您的 Salesforce 用户名或密码。
 
-We temporarily receive an **Access Token** and a **Refresh Token** to make API calls on your behalf. These tokens are stored securely in your browser's local extension storage (`chrome.storage.local`) on your device. Tokens are never transmitted to any external server controlled by us.
-我们会临时接收 **Access Token**（访问令牌）和 **Refresh Token**（刷新令牌）以代表您发起 API 调用。这些令牌安全地存储在您设备本地的浏览器扩展存储（`chrome.storage.local`）中，绝不会被传输到我们控制的任何外部服务器。
+We temporarily receive an **Access Token** and a **Refresh Token** to make API calls on your behalf. These tokens are stored securely in your browser's local extension storage (`chrome.storage.local`) on your device. Tokens are never transmitted to any external server controlled by us, and they are exempt from the cache expiry described in section 4: they remain until you disconnect the Org, revoke Wye, or uninstall the Extension.
+我们会临时接收 **Access Token**（访问令牌）和 **Refresh Token**（刷新令牌）以代表您发起 API 调用。这些令牌安全地存储在您设备本地的浏览器扩展存储（`chrome.storage.local`）中，绝不会被传输到我们控制的任何外部服务器。令牌不受第 4 节所述缓存过期策略约束：它们会一直保留，直到您断开该 Org、撤销 Wye 授权或卸载扩展。
+
+### 1.1a Salesforce Session Cookie
+**Salesforce 会话 Cookie**
+When you use the sidebar on a Salesforce page, Wye reads the `sid` session cookie for that same Org (permission: `cookies`, domain `salesforce.com`) so it can reuse the session you are already signed in with instead of asking you to authorize again. The cookie value is used only to call that Org's API from your own browser tab and is never transmitted to us.
+当您在 Salesforce 页面中使用侧边栏时，Wye 会读取同一 Org 的 `sid` 会话 Cookie（权限项 `cookies`，域名 `salesforce.com`），以复用您已登录的会话，避免重复授权。该 Cookie 的值仅用于在您自己的浏览器标签页内调用该 Org 的 API，绝不会被发送给我们。
 
 ### 1.2 Salesforce Metadata & Permission Data
 **Salesforce 元数据与权限数据**
 To provide our core features (User Access, Resource Exposure, Record Exposure, etc.), Wye fetches metadata (e.g., profiles, permission sets, object/field permissions) and record-sharing information from your Salesforce Org via official APIs.
 为了提供核心功能（用户权限分析、资源暴露、记录暴露等），Wye 通过官方 API 从您的 Salesforce 组织获取元数据（如配置文件、权限集、对象/字段权限）以及记录共享信息。
 
-**Data Processing:** All data fetching and calculation are processed **entirely locally in your browser**. We do not operate any backend servers. No data is uploaded, cached, or stored outside your local device.
-**数据处理原则：** 所有数据获取和计算均**完全在您的浏览器本地**进行。我们不运营任何后端服务器。没有任何数据会被上传、缓存或存储在您的本地设备之外。
+**Data Processing:** All data fetching and calculation are processed **entirely locally in your browser**. We do not operate any backend servers. No data is uploaded anywhere; API responses are cached only on your own device, as described in section 4.
+**数据处理原则：** 所有数据获取和计算均**完全在您的浏览器本地**进行。我们不运营任何后端服务器。没有任何数据会被上传；API 响应仅缓存在您自己的设备上，详见第 4 节。
 
 ---
 
@@ -59,8 +64,11 @@ To ensure transparency, the Extension's network requests are restricted exclusiv
 ## 4. Data Retention
 **4. 数据保留**
 
-**Local Session:** Any metadata fetched is retained only for the duration of the active analysis session in your browser's memory. It is automatically discarded when the browser tab is closed, the side panel is closed, or the session expires.
-**本地会话：** 任何获取的元数据仅保留在浏览器内存中以供当前分析会话使用。当浏览器标签页关闭、侧边栏关闭或会话过期时，这些数据将自动销毁。
+**Local Cache:** Salesforce API responses (metadata, describe responses, permission and query results) are cached in your browser's extension storage (`chrome.storage.local`), separated per Org host. Each entry expires after **24 hours by default**; expired entries are ignored on read and overwritten on the next request. During an analysis session the data is also held in browser memory and discarded when the side panel closes.
+**本地缓存：** Salesforce API 响应（元数据、describe 响应、权限与查询结果）会缓存到您浏览器的扩展存储（`chrome.storage.local`）中，并按 Org 主机名隔离。每条缓存**默认 24 小时后过期**，过期条目在读取时被忽略，并在下一次请求时被覆盖。分析会话期间数据同时存在于浏览器内存，侧边栏关闭即释放。
+
+**Clearing:** Disconnecting an Org inside Wye removes its tokens and cached responses. Clearing the extension's storage or uninstalling the Extension removes everything Chrome holds for Wye.
+**清除方式：** 在 Wye 中断开某个 Org 会删除其令牌与缓存响应。清除扩展存储或卸载扩展会删除 Chrome 为 Wye 保存的全部内容。
 
 **Zero Server Storage:** Because there is no backend, no database exists to store your organizational data or permission structures.
 **零服务器存储：** 由于没有后端，不存在任何数据库来存储您的组织数据或权限结构。
@@ -87,8 +95,8 @@ We implement industry-standard security measures:
 **Revoking Access:** You can revoke Wye's access to your Salesforce Org at any time. To do so, log into Salesforce, go to **Setup** > **Connected Apps OAuth Usage**, and click "Revoke" next to Wye. Alternatively, you can uninstall the Extension.
 **撤销访问权：** 您可以随时撤销 Wye 对您的 Salesforce 组织的访问权限。请登录 Salesforce，前往**设置 (Setup)** > **连接的应用程序 OAuth 使用情况 (Connected Apps OAuth Usage)**，在 Wye 旁边点击“撤销 (Revoke)”。或者，您也可以直接卸载本扩展。
 
-**GDPR & Data Subject Rights:** Since Wye processes data entirely in-memory and does not transmit it to any central server or maintain a database of personal data, the traditional data controller/processor relationship does not apply to your Salesforce data. If you have any concerns, please contact us.
-**GDPR 与数据主体权利：** 由于 Wye 完全在内存中处理数据，不将其传输到任何中央服务器，也不维护个人数据库，因此传统的数据控制者/处理者关系不适用于您的 Salesforce 数据。如果您有任何疑虑，请联系我们。
+**GDPR & Data Subject Rights:** Since Wye processes data locally on your device and does not transmit it to any central server or maintain a database of personal data, the traditional data controller/processor relationship does not apply to your Salesforce data. If you have any concerns, please contact us.
+**GDPR 与数据主体权利：** 由于 Wye 在您的设备上本地处理数据，不将其传输到任何中央服务器，也不维护个人数据库，因此传统的数据控制者/处理者关系不适用于您的 Salesforce 数据。如果您有任何疑虑，请联系我们。
 
 ---
 

@@ -1,2 +1,125 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Wye 隐私政策状态与正式发布前的数据处理核查事项。"><meta name="theme-color" content="#101b22"><meta property="og:type" content="website"><meta property="og:site_name" content="Wye"><meta property="og:title" content="隐私 — Wye"><meta property="og:description" content="Wye 隐私政策状态与正式发布前的数据处理核查事项。"><link rel="canonical" href="https://ericann.github.io/WYE/zh/privacy.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/privacy.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/privacy.html"><link rel="alternate" hreflang="x-default" href="https://ericann.github.io/WYE/privacy.html"><title>隐私 — Wye</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../site.css"></head><body><header class="site-header"><a class="brand" href="./index.html">Wye</a><nav aria-label="主导航"><a href="./features.html">功能</a><a href="./documentation.html">使用文档</a><a href="./use-cases.html">应用场景</a><a href="./changelog.html">更新日志</a><a href="./blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../privacy.html" lang="en">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header><main><section class="page-hero"><div class="wrap"><p class="eyebrow">隐私与数据</p><h1>隐私值得认真对待。</h1><p>在发布最终的数据处理承诺前，我们正在根据实际发布版本核查 Wye 隐私政策。</p></div></section><div class="wrap content"><div class="callout"><strong>发布状态：审核中。</strong> 仓库目前的隐私政策仍是草稿，包含联系信息和日期占位符；其中关于身份验证信息存储、本地处理、网络请求目标及数据保留的表述，也尚未根据最终 Wye 2.0 版本重新核实。因此，该草稿不能视为正式发布的最终隐私声明。对当前开发分支的代码审查还发现，Salesforce 元数据和 Describe 响应会缓存到 <code>chrome.storage.local</code>，默认 TTL 为 24 小时。这与草稿中“元数据仅保留在内存中”的表述不一致，必须在 Release Candidate 阶段修正并重新核验。</div><h2>正式发布前必须核查的事项</h2><ul><li>OAuth 流程，以及访问令牌和刷新令牌的存储位置。</li><li>扩展访问、处理、缓存和保留的 Salesforce 数据类型。</li><li>所有网络请求目标，包括遥测、分析、更新和支持服务。</li><li>Chrome 扩展权限与 Chrome Web Store 用户数据披露。</li><li>有效的政策责任主体、联系渠道和生效日期。</li></ul><h2>负责任地提交问题</h2><p>请勿在公开 Issue 中发布 Salesforce Session Cookie、访问令牌、客户记录或 Org 机密配置。分享截图和日志前，请先删除敏感信息。</p><h2>问题与反馈</h2><p>产品问题与文档修正可通过 <a href="https://github.com/ericann/WYE/issues">Wye GitHub Issue Tracker</a> 提交。</p></div></main><footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="./index.html">Wye</a><span>Salesforce Runtime Workspace</span><div><a href="./privacy.html">隐私</a><a href="https://github.com/ericann/WYE">GitHub</a></div></div><div class="wrap copyright">© 2026 Wye. 为 Salesforce 专业人士打造。</div></footer></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Wye — Salesforce 工作区如何访问、缓存与保留您的 Salesforce 数据，以及如何撤销授权。">
+<meta name="theme-color" content="#101b22">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wye">
+<meta property="og:title" content="隐私 — Wye">
+<meta property="og:description" content="Wye — Salesforce 工作区如何访问、缓存与保留您的 Salesforce 数据，以及如何撤销授权。">
+<link rel="canonical" href="https://ericann.github.io/WYE/zh/privacy.html">
+<link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/privacy.html">
+<link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://ericann.github.io/WYE/privacy.html">
+<title>隐私 — Wye</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="./index.html">Wye</a>
+<nav aria-label="主导航">
+<a href="./features.html">功能</a>
+<a href="./documentation.html">使用文档</a>
+<a href="./use-cases.html">应用场景</a>
+<a href="./changelog.html">更新日志</a>
+<a href="./blog.html">文章</a>
+</nav>
+<div class="header-actions">
+<a class="language-switch" href="../privacy.html" lang="en">EN</a>
+<a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a>
+</div>
+</header>
+<main>
+<section class="page-hero">
+<div class="wrap">
+<p class="eyebrow">隐私与数据</p>
+<h1>隐私值得认真对待。</h1>
+<p>Wye 读取什么、存放在哪里、怎么收回。本说明描述的是已发布的 2.0 构建，而非早期草稿。</p>
+</div>
+</section>
+<div class="wrap content">
+<p class="meta">最后更新：2026-12-18 · 生效日期：2026-12-18</p>
+<div class="callout"><strong>一句话说明。</strong> Wye 完全运行在您的浏览器里。没有 Wye 服务器，也没有 Wye 数据库。您的 Salesforce 数据通过官方 API 读取，缓存在您自己的设备上，从不上传给我们。</div>
+
+<h2>1. 我们是谁</h2>
+<p><strong>Wye — Salesforce 工作区</strong>（下称"Wye"或"本扩展"）是一款面向 Salesforce 从业者的 Chrome 扩展，由个人开发者发布。没有注册流程，没有 Wye 账号，也没有我们运营的后端服务。</p>
+
+<h2>2. 身份验证方式</h2>
+<p>Wye 使用 <strong>OAuth 2.0 授权码流程 + PKCE（S256）</strong>，通过 <code>chrome.identity.launchWebAuthFlow</code> 发起授权。Wye 不会看到、也不会保存您的 Salesforce 用户名或密码。</p>
+<p>授权完成后，Wye 会获得访问令牌与刷新令牌，并保存在您设备上的浏览器扩展存储（<code>chrome.storage.local</code>）中。这两项<b>不受</b>第 5 节的缓存过期策略约束：它们会一直保留，直到您在 Wye 中断开该 Org、在 Salesforce 中撤销 Wye，或卸载扩展。它们绝不会被发送到我们控制的任何服务器。</p>
+<p>当您在 Salesforce 页面中使用侧边栏时，Wye 还会读取同一个 Org 的 <code>sid</code> 会话 Cookie（权限项 <code>cookies</code>，域名 <code>salesforce.com</code>），以便复用您已经登录的会话，避免重复授权。该 Cookie 的值仅用于在您自己的浏览器标签页内调用该 Org 的 API。</p>
+
+<h2>3. Wye 从 Salesforce 读取什么</h2>
+<p>仅在您主动发起分析或查询时，且仅通过 Salesforce 官方 REST 与 SOQL 接口，Wye 会读取：</p>
+<ul>
+<li>Org 元数据与对象描述（<em>describe</em> 响应）。</li>
+<li>Profile、Permission Set、Permission Set Group 及其对象/字段权限。</li>
+<li>您所查询记录的归属与共享（sharing）信息。</li>
+<li>您自己执行的查询所返回的记录。</li>
+</ul>
+<p>在您未触发操作时，Wye 不会读取任何内容。</p>
+
+<h2>4. 数据处理在哪里发生</h2>
+<p>所有解析、权限判定与界面渲染都在本地完成，位于您浏览器内的扩展页面中。我们没有服务器、没有数据库，也不使用任何第三方数据处理方。</p>
+
+<h2>5. 本地缓存与保留</h2>
+<p>为避免反复查询同一个 Org，Wye 会把 API 响应缓存到 <code>chrome.storage.local</code>，并按 Org 主机名隔离：</p>
+<ul>
+<li>每条缓存带时间戳，<strong>默认 24 小时后过期</strong>；过期条目在读取时被忽略，下一次请求时被覆盖。</li>
+<li>缓存只存在于您的设备上。断开该 Org、清除扩展存储或卸载扩展时即被删除。</li>
+<li>导出（CSV/JSON）是由您的浏览器保存的文件，不会被上传到任何地方。</li>
+</ul>
+<p>令牌的保留规则见第 2 节，不受这里的过期策略约束。</p>
+
+<h2>6. 网络请求目标</h2>
+<p>Wye 的网络请求只发往 Salesforce 官方域名，这一点写在扩展清单中：</p>
+<ul>
+<li><code>https://*.salesforce.com/*</code></li>
+<li><code>https://*.force.com/*</code></li>
+</ul>
+<p><strong>没有</strong>遥测、分析、广告、崩溃上报、自动更新或代理接口。文档站与 GitHub Issue 只是普通链接：您点击才会打开，点击前不会有任何数据发出。</p>
+
+<h2>7. 我们申请哪些权限，以及为什么</h2>
+<ul>
+<li><code>cookies</code> — 读取您当前所在 Org 的 Salesforce <code>sid</code> 会话 Cookie（第 2 节）。</li>
+<li><code>storage</code> — 本地缓存、设置与工作区状态。</li>
+<li><code>identity</code> — 通过 Chrome 身份接口执行 OAuth 流程。</li>
+<li><code>sidePanel</code> — 在浏览器侧边栏中显示 Wye。</li>
+<li>主机权限 — 第 6 节列出的两个 Salesforce 域名。</li>
+</ul>
+<p>Wye 仅在判断您是否处于 Salesforce 记录页时读取当前标签页地址；仅在您点击复制操作时写入剪贴板。</p>
+
+<h2>8. 您的控制权</h2>
+<ul>
+<li><strong>断连 Org</strong> — 在 Wye 中断开某个 Org，其令牌与缓存即被删除。</li>
+<li><strong>撤销授权</strong> — 在 Salesforce 中进入<em>设置 → 连接的应用程序 OAuth 使用情况</em>，在 Wye 旁点击撤销。</li>
+<li><strong>卸载扩展</strong> — Chrome 会清除扩展的本地存储，包括令牌与缓存。</li>
+</ul>
+<p>由于我们不保存您数据的任何副本，因此没有需要向我们申请查阅或删除的内容。</p>
+
+<h2>9. 有限使用承诺</h2>
+<p>Wye 对从 Salesforce API 获得的数据的使用，遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome 应用商店用户数据政策</a>，包括其中的<b>有限使用（Limited Use）</b>要求。您的数据仅用于提供本扩展的可见功能，绝不用于广告、用户画像、信用评估，也不会出售或转让给第三方。</p>
+
+<h2>10. 本说明的变更</h2>
+<p>如果扩展的数据处理方式发生变化，会先更新本页面，并同步修改上方的"最后更新"日期。您正在阅读的这个页面是权威版本。</p>
+
+<h2>11. 负责任地提交问题</h2>
+<p>请勿在公开 Issue 中发布 Salesforce Session Cookie、访问令牌、客户记录或 Org 机密配置。分享截图和日志前，请先删除敏感信息。</p>
+
+<h2>12. 联系我们</h2>
+<p>关于本说明、或关于 Wye 如何处理您数据的任何问题：<a href="mailto:yxeysy@gmail.com">yxeysy@gmail.com</a>。产品问题可通过 <a href="https://github.com/ericann/WYE/issues">Wye GitHub Issue Tracker</a> 提交。</p>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap footer-inner">
+<a class="brand" href="./index.html">Wye</a>
+<span>Salesforce Runtime Workspace</span>
+<div><a href="./privacy.html">隐私</a><a href="https://github.com/ericann/WYE">GitHub</a></div>
+</div>
+<div class="wrap copyright">© 2026 Wye. 为 Salesforce 专业人士打造。</div>
+</footer>
+</body>
+</html>
