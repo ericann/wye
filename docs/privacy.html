@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="How Wye — Salesforce Workspace accesses, caches and retains your Salesforce data, and how to revoke it.">
+<meta name="description" content="Wye privacy policy.">
 <meta name="theme-color" content="#101b22">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wye">
-<meta property="og:title" content="Privacy — Wye">
-<meta property="og:description" content="How Wye — Salesforce Workspace accesses, caches and retains your Salesforce data, and how to revoke it.">
+<meta property="og:title" content="Privacy Policy — Wye">
+<meta property="og:description" content="Wye privacy policy.">
 <link rel="canonical" href="https://ericann.github.io/WYE/privacy.html">
 <link rel="alternate" hreflang="en" href="https://ericann.github.io/WYE/privacy.html">
 <link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/WYE/zh/privacy.html">
 <link rel="alternate" hreflang="x-default" href="https://ericann.github.io/WYE/privacy.html">
-<title>Privacy — Wye</title>
+<title>Privacy Policy — Wye</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./site.css">
 </head>
@@ -33,93 +33,99 @@
 </div>
 </header>
 <main>
-<section class="page-hero">
-<div class="wrap">
-<p class="eyebrow">PRIVACY &amp; DATA</p>
-<h1>Privacy deserves precision.</h1>
-<p>What Wye accesses, where it stays, and how to take it back. This notice describes the shipped 2.0 build, not an earlier draft.</p>
-</div>
-</section>
-<div class="wrap content">
-<p class="meta">Last updated: 2026-12-18 · Effective: 2026-12-18</p>
-<div class="callout"><strong>In short.</strong> Wye runs entirely inside your browser. There is no Wye server and no Wye database. Your Salesforce data is read through official APIs, cached on your own device, and never sent to us.</div>
-
-<h2>1. Who we are</h2>
-<p><strong>Wye — Salesforce Workspace</strong> ("Wye", "the Extension") is a Chrome extension built for Salesforce professionals. It is published by an individual developer. There is no sign-up, no Wye account, and no backend service operated by us.</p>
-
-<h2>2. How you authenticate</h2>
-<p>Wye signs you in with <strong>OAuth 2.0 authorization code flow with PKCE (S256)</strong>, launched through <code>chrome.identity.launchWebAuthFlow</code>. Wye never sees or stores your Salesforce username or password.</p>
-<p>After you authorize, Wye receives an access token and a refresh token and stores them in your browser's extension storage (<code>chrome.storage.local</code>) on your device. These two entries are <strong>exempt from the cache expiry</strong> described in section 5: they remain until you disconnect the Org in Wye, revoke Wye in Salesforce, or uninstall the extension. They are never transmitted to any server we control.</p>
-<p>When you use the sidebar on a Salesforce page, Wye also reads the <code>sid</code> session cookie of that same Org (permission: <code>cookies</code>, domain <code>salesforce.com</code>) so the sidebar can reuse the session you are already signed in with instead of asking you to authorize again. The cookie value is used only to call that Org's API from your own browser tab.</p>
-
-<h2>3. What Wye reads from Salesforce</h2>
-<p>Only when you run an analysis or a query, and only through official Salesforce REST and SOQL APIs, Wye reads:</p>
-<ul>
-<li>Org metadata and object descriptions (<em>describe</em> responses).</li>
-<li>Profiles, permission sets, permission set groups, and their object/field permissions.</li>
-<li>Record ownership and sharing information for the records you ask about.</li>
-<li>The records returned by queries you run yourself.</li>
-</ul>
-<p>Nothing is read outside the actions you trigger in the sidebar.</p>
-
-<h2>4. Where processing happens</h2>
-<p>All parsing, permission evaluation and rendering happen locally, inside the extension's pages in your browser. We operate no server, keep no database, and use no third-party data processor.</p>
-
-<h2>5. Local cache and retention</h2>
-<p>To avoid re-querying the same Org over and over, Wye caches API responses in <code>chrome.storage.local</code>, separated per Org host:</p>
-<ul>
-<li>Each cached entry carries a timestamp and expires after <strong>24 hours by default</strong>. Expired entries are ignored on read and overwritten on the next request.</li>
-<li>The cache lives only on your device. It is removed when you disconnect the Org, clear the extension's storage, or uninstall the Extension.</li>
-<li>Exports (CSV/JSON) are files your browser saves for you; they are not uploaded anywhere.</li>
-</ul>
-<p>Tokens are covered separately in section 2 and are not subject to this expiry.</p>
-
-<h2>6. Network destinations</h2>
-<p>Wye's network requests go to official Salesforce domains only, as declared in the extension manifest:</p>
-<ul>
-<li><code>https://*.salesforce.com/*</code></li>
-<li><code>https://*.force.com/*</code></li>
-</ul>
-<p>There is <strong>no telemetry, analytics, advertising, crash reporting, auto-update or proxy endpoint</strong>. The documentation site and the GitHub issue tracker are ordinary links: they are opened by your click and receive nothing until you do.</p>
-
-<h2>7. Permissions we request, and why</h2>
-<ul>
-<li><code>cookies</code> — read the Salesforce <code>sid</code> session cookie for the Org you are on (section 2).</li>
-<li><code>storage</code> — local cache, settings and workspace state.</li>
-<li><code>identity</code> — run the OAuth flow through Chrome's identity API.</li>
-<li><code>sidePanel</code> — render Wye in the browser side panel.</li>
-<li>Host permissions — the two Salesforce domains listed in section 6.</li>
-</ul>
-<p>Wye reads the current tab's address only to detect that you are on a Salesforce record page, and writes to the clipboard only when you press a copy action.</p>
-
-<h2>8. Your control</h2>
-<ul>
-<li><strong>Disconnect an Org</strong> inside Wye — its tokens and cached responses are removed.</li>
-<li><strong>Revoke access</strong> — in Salesforce go to <em>Setup → Connected Apps OAuth Usage</em> and revoke Wye.</li>
-<li><strong>Uninstall</strong> the Extension — Chrome removes its local storage, including tokens and cache.</li>
-</ul>
-<p>Because we hold no copy of your data, there is nothing for you to request from us or ask us to delete.</p>
-
-<h2>9. Limited Use commitment</h2>
-<p>Wye's use of data obtained from Salesforce APIs adheres to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including its <strong>Limited Use</strong> requirements. Your data is used only to provide the visible features of the Extension, and is never used for advertising, profiling, credit assessment, or sold or transferred to third parties.</p>
-
-<h2>10. Changes to this notice</h2>
-<p>If the Extension's data handling changes, this page is updated first and the "Last updated" date above changes with it. The page you are reading is the authoritative version.</p>
-
-<h2>11. Responsible issue reporting</h2>
-<p>Do not post Salesforce session cookies, access tokens, customer records or confidential Org configuration in public issues. Remove sensitive information from screenshots and logs before sharing.</p>
-
-<h2>12. Contact</h2>
-<p>Questions about this notice, or about anything Wye does with your data: <a href="mailto:yxeysy@gmail.com">yxeysy@gmail.com</a>. Product issues can go to the <a href="https://github.com/ericann/WYE/issues">Wye GitHub issue tracker</a>.</p>
-</div>
+<section class="page-hero"><div class="wrap">
+<p class="eyebrow">PRIVACY & DATA</p>
+<h1>Privacy Policy</h1>
+<p>How Wye handles your information.</p>
+</div></section>
+<article class="wrap content privacy-policy"><h1>Privacy Policy for Wye — Salesforce Workspace</h1>
+<p><strong>Last Updated:</strong> 2026-12-18
+<strong>Effective Date:</strong> 2026-12-18</p>
+<p>This Privacy Policy explains how <strong>Wye — Salesforce Workspace</strong> ("Wye", "the Extension", "we", "us", or "our") handles your information. Wye is committed to protecting your privacy and ensuring you have a secure experience while diagnosing Salesforce permissions.
+本隐私政策解释了 <strong>Wye — Salesforce Workspace</strong>（以下简称“Wye”或“本扩展”）如何处理您的信息。Wye 致力于保护您的隐私，并确保您在诊断 Salesforce 权限时享有安全的体验。</p>
+<hr>
+<h2>1. Information We Collect and Access</h2>
+<p><strong>1. 我们收集和访问的信息</strong></p>
+<h3>1.1 Salesforce Authentication Data</h3>
+<p><strong>Salesforce 身份验证数据</strong>
+Wye uses the <strong>OAuth 2.0 PKCE (Proof Key for Code Exchange)</strong> flow to authenticate you securely via Salesforce. We do not collect, see, or store your Salesforce username or password. 
+Wye 使用 <strong>OAuth 2.0 PKCE</strong> 标准流程通过 Salesforce 进行安全身份验证。我们绝不会收集、查看或存储您的 Salesforce 用户名或密码。</p>
+<p>We temporarily receive an <strong>Access Token</strong> and a <strong>Refresh Token</strong> to make API calls on your behalf. These tokens are stored securely in your browser's local extension storage (<code>chrome.storage.local</code>) on your device. Tokens are never transmitted to any external server controlled by us, and they are exempt from the cache expiry described in section 4: they remain until you disconnect the Org, revoke Wye, or uninstall the Extension.
+我们会临时接收 <strong>Access Token</strong>（访问令牌）和 <strong>Refresh Token</strong>（刷新令牌）以代表您发起 API 调用。这些令牌安全地存储在您设备本地的浏览器扩展存储（<code>chrome.storage.local</code>）中，绝不会被传输到我们控制的任何外部服务器。令牌不受第 4 节所述缓存过期策略约束：它们会一直保留，直到您断开该 Org、撤销 Wye 授权或卸载扩展。</p>
+<h3>1.1a Salesforce Session Cookie</h3>
+<p><strong>Salesforce 会话 Cookie</strong>
+When you use the sidebar on a Salesforce page, Wye reads the <code>sid</code> session cookie for that same Org (permission: <code>cookies</code>, domain <code>salesforce.com</code>) so it can reuse the session you are already signed in with instead of asking you to authorize again. The cookie value is used only to call that Org's API from your own browser tab and is never transmitted to us.
+当您在 Salesforce 页面中使用侧边栏时，Wye 会读取同一 Org 的 <code>sid</code> 会话 Cookie（权限项 <code>cookies</code>，域名 <code>salesforce.com</code>），以复用您已登录的会话，避免重复授权。该 Cookie 的值仅用于在您自己的浏览器标签页内调用该 Org 的 API，绝不会被发送给我们。</p>
+<h3>1.2 Salesforce Metadata &amp; Permission Data</h3>
+<p><strong>Salesforce 元数据与权限数据</strong>
+To provide our core features (User Access, Resource Exposure, Record Exposure, etc.), Wye fetches metadata (e.g., profiles, permission sets, object/field permissions) and record-sharing information from your Salesforce Org via official APIs.
+为了提供核心功能（用户权限分析、资源暴露、记录暴露等），Wye 通过官方 API 从您的 Salesforce 组织获取元数据（如配置文件、权限集、对象/字段权限）以及记录共享信息。</p>
+<p><strong>Data Processing:</strong> All data fetching and calculation are processed <strong>entirely locally in your browser</strong>. We do not operate any backend servers. No data is uploaded anywhere; API responses are cached only on your own device, as described in section 4.
+<strong>数据处理原则：</strong> 所有数据获取和计算均<strong>完全在您的浏览器本地</strong>进行。我们不运营任何后端服务器。没有任何数据会被上传；API 响应仅缓存在您自己的设备上，详见第 4 节。</p>
+<hr>
+<h2>2. How We Use Your Information</h2>
+<p><strong>2. 我们如何使用您的信息</strong></p>
+<p>We use the accessed data strictly to:
+- Authenticate your Salesforce session securely.
+- Calculate and visualize the permission trees, object/field access, and record-level access within the Extension's sidebar.
+我们严格仅将访问的数据用于：
+- 安全地验证您的 Salesforce 会话。
+- 在扩展侧边栏内计算并可视化权限树、对象/字段访问权限以及记录级访问权限。</p>
+<p><strong>Limited Use Commitment:</strong> Wye's use of data obtained from Salesforce APIs strictly adheres to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the <strong>Limited Use</strong> requirements. Your data is only used to provide the visible features of the Extension and is never used for advertising, profiling, or sold to third parties.
+<strong>有限使用承诺：</strong> Wye 对从 Salesforce API 获取的数据的使用严格遵守 Chrome 应用商店的用户数据政策，包括<strong>有限使用 (Limited Use)</strong> 要求。您的数据仅用于提供本扩展的可见功能，绝不用于广告、用户画像分析或出售给第三方。</p>
+<hr>
+<h2>3. Network Access &amp; Data Sharing</h2>
+<p><strong>3. 网络访问与数据共享</strong></p>
+<p>We <strong>do not</strong> sell, trade, or transfer your data to any third parties. 
+我们<strong>绝不会</strong>向任何第三方出售、交易或转让您的数据。</p>
+<p>To ensure transparency, the Extension's network requests are restricted exclusively to official Salesforce domains to execute SOQL queries and metadata retrieval:
+为了确保透明度，本扩展的网络请求受到严格限制，仅向官方 Salesforce 域名发起 SOQL 查询和元数据检索：
+- <code>https://*.salesforce.com/*</code>
+- <code>https://*.force.com/*</code></p>
+<hr>
+<h2>4. Data Retention</h2>
+<p><strong>4. 数据保留</strong></p>
+<p><strong>Local Cache:</strong> Salesforce API responses (metadata, describe responses, permission and query results) are cached in your browser's extension storage (<code>chrome.storage.local</code>), separated per Org host. Each entry expires after <strong>24 hours by default</strong>; expired entries are ignored on read and overwritten on the next request. During an analysis session the data is also held in browser memory and discarded when the side panel closes.
+<strong>本地缓存：</strong> Salesforce API 响应（元数据、describe 响应、权限与查询结果）会缓存到您浏览器的扩展存储（<code>chrome.storage.local</code>）中，并按 Org 主机名隔离。每条缓存<strong>默认 24 小时后过期</strong>，过期条目在读取时被忽略，并在下一次请求时被覆盖。分析会话期间数据同时存在于浏览器内存，侧边栏关闭即释放。</p>
+<p><strong>Clearing:</strong> Disconnecting an Org inside Wye removes its tokens and cached responses. Clearing the extension's storage or uninstalling the Extension removes everything Chrome holds for Wye.
+<strong>清除方式：</strong> 在 Wye 中断开某个 Org 会删除其令牌与缓存响应。清除扩展存储或卸载扩展会删除 Chrome 为 Wye 保存的全部内容。</p>
+<p><strong>Zero Server Storage:</strong> Because there is no backend, no database exists to store your organizational data or permission structures.
+<strong>零服务器存储：</strong> 由于没有后端，不存在任何数据库来存储您的组织数据或权限结构。</p>
+<hr>
+<h2>5. Security</h2>
+<p><strong>5. 安全性</strong></p>
+<p>We implement industry-standard security measures:
+- <strong>OAuth 2.0 PKCE:</strong> Prevents authorization code interception attacks.
+- <strong>Zero Backend Architecture:</strong> Eliminates the risk of data breaches on a central server.
+- <strong>Local Processing:</strong> Keeps sensitive Salesforce configuration data within your controlled environment.
+我们实施行业标准的安全措施：
+- <strong>OAuth 2.0 PKCE：</strong> 防止授权码拦截攻击。
+- <strong>零后端架构：</strong> 消除中央服务器数据泄露的风险。
+- <strong>本地处理：</strong> 将敏感的 Salesforce 配置数据保留在您受控的环境内。</p>
+<hr>
+<h2>6. Your Control and Data Subject Rights</h2>
+<p><strong>6. 您的控制权与数据主体权利</strong></p>
+<p><strong>Revoking Access:</strong> You can revoke Wye's access to your Salesforce Org at any time. To do so, log into Salesforce, go to <strong>Setup</strong> &gt; <strong>Connected Apps OAuth Usage</strong>, and click "Revoke" next to Wye. Alternatively, you can uninstall the Extension.
+<strong>撤销访问权：</strong> 您可以随时撤销 Wye 对您的 Salesforce 组织的访问权限。请登录 Salesforce，前往<strong>设置 (Setup)</strong> &gt; <strong>连接的应用程序 OAuth 使用情况 (Connected Apps OAuth Usage)</strong>，在 Wye 旁边点击“撤销 (Revoke)”。或者，您也可以直接卸载本扩展。</p>
+<p><strong>GDPR &amp; Data Subject Rights:</strong> Since Wye processes data locally on your device and does not transmit it to any central server or maintain a database of personal data, the traditional data controller/processor relationship does not apply to your Salesforce data. If you have any concerns, please contact us.
+<strong>GDPR 与数据主体权利：</strong> 由于 Wye 在您的设备上本地处理数据，不将其传输到任何中央服务器，也不维护个人数据库，因此传统的数据控制者/处理者关系不适用于您的 Salesforce 数据。如果您有任何疑虑，请联系我们。</p>
+<hr>
+<h2>7. Changes to This Privacy Policy</h2>
+<p><strong>7. 隐私政策的变更</strong></p>
+<p>We may update this Privacy Policy from time to time. We will notify you of any changes by updating the "Last Updated" date at the top of this document.
+我们可能会不时更新本隐私政策。我们将通过更新本文档顶部的“最后更新”日期来通知您任何变更。</p>
+<hr>
+<h2>8. Contact Us</h2>
+<p><strong>8. 联系我们</strong></p>
+<p>If you have any questions, concerns, or feedback regarding this Privacy Policy or the Extension, please contact the developer at:
+如果您对本隐私政策或本扩展有任何疑问、疑虑或反馈，请通过以下方式联系开发者：</p>
+<p><strong>Email:</strong> [yxeysy@gmail.com]</p></article>
 </main>
 <footer class="site-footer">
-<div class="wrap footer-inner">
-<a class="brand" href="./">Wye</a>
+<div class="wrap footer-inner"><a class="brand" href="./">Wye</a>
 <span>Salesforce Runtime Workspace</span>
 <div><a href="./privacy.html">Privacy</a><a href="https://github.com/ericann/WYE">GitHub</a></div>
 </div>
 <div class="wrap copyright">© 2026 Wye. Built for Salesforce professionals.</div>
 </footer>
-</body>
-</html>
+</body></html>
