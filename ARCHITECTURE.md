@@ -282,14 +282,13 @@ Context 表示一个工作单元，包括其输入、必要时关联的 Org，�
 
 ## 5. 能力模型
 
-Wye 围绕 Salesforce 工作组织能力，而不是围绕孤立页面组织功能：
+Wye 的产品能力由一个工作基础和两个智能支柱构成：
 
-- **Session 与 Org 操作**：提供多 Org 工作的运行基础。
-- **Permission 分析**：目标是解释 Object、Field、Record 层面的访问，以及影响有效访问的授权来源。
-- **Reference 分析**：目标是帮助用户探索 Salesforce 资源与 Metadata 之间的关系。
-- **Operational Utilities**：支持选定的数据与开发工作流。
+- **Multi-Org Workspace — Foundation**：以明确的 Org 身份和工作上下文承载多 Org 操作。
+- **Permission Intelligence — Current milestone**：解释权限来源、对象与字段权限，以及当前支持的记录访问证据。
+- **Metadata Intelligence — Continuing evolution**：从 Metadata 发现和结构检查逐步深化对 Org 配置与资源关系的理解。
 
-Permission 和 Reference 仍在演进，交付状态以公开 Roadmap 为准。架构图中出现某项能力名称，不代表所有分析场景都已完成。
+SOQL、REST 和 Bulk 属于 Workspace 承载的操作能力，不是第三个 Intelligence 支柱。Reference / Dependency 分析应根据具体 Release 的实现与验收证据描述；架构中的扩展方向不等于已交付的完整能力。
 
 ## 6. 工程原则
 
