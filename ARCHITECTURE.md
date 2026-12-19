@@ -10,17 +10,25 @@ This document describes the architectural model and engineering boundaries behin
 
 The diagrams are conceptual. They communicate the current architectural direction and major runtime responsibilities; they are not exhaustive class diagrams or a guarantee that every planned capability is already shipped.
 
-## 1. Architectural intent
+## 1. Product and architectural intent
 
-Wye is designed as a **Salesforce runtime analysis workspace**, rather than a collection of unrelated utilities.
+Wye's product model consists of one foundation and two intelligence pillars:
 
-Its architecture is organized around three concerns:
+- **Multi-Org Workspace — Foundation:** establishes an explicit working environment across Salesforce Orgs and hosts supported operational workflows.
+- **Permission Intelligence — Current milestone:** explains effective access through provider facts, object and field permissions, supported record-access context, evaluation status and evidence.
+- **Metadata Intelligence — Continuing evolution:** progresses from metadata discovery and structural inspection toward richer understanding of Org configuration and evidence-backed resource relationships.
 
-1. **A multi-Org runtime** — work must be associated with the intended Salesforce Org.
-2. **Context-aware execution** — actions operate on an explicit working context and preserve that context across asynchronous steps.
-3. **Composable analysis capabilities** — capabilities such as Permission and Reference can be entered from different workspace surfaces without making the UI the owner of business logic.
+These capabilities are connected, but they are not at the same maturity stage. The architecture supports the long-term direction without implying that every planned capability is already delivered.
 
-The goal is to make investigation and operational work more coherent: a user can move from a Salesforce resource or operational task into a focused analysis flow while retaining the relevant Org and input context.
+Salesforce operations such as SOQL, REST and Bulk are Workspace capabilities. They are not a third intelligence pillar. Likewise, resource relationship and dependency analysis must be described according to the implementation and validation evidence of the specific release; it must not be presented as a completed general-purpose capability solely because architectural extension points exist.
+
+The architecture follows three engineering principles:
+
+1. **Explicit Org identity** — every Salesforce operation is associated with its intended Org.
+2. **Context-aware execution** — asynchronous work preserves the context in which it was initiated.
+3. **Composable domain capabilities** — business rules and analysis models belong to Core/domain services, not presentation components.
+
+The long-term product objective is Org Context Understanding: combining the working context established by Multi-Org Workspace with Permission Intelligence and the continuing evolution of Metadata Intelligence. This supports sustainable Data Governance & Effective Use.
 
 ## 2. System architecture
 
