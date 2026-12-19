@@ -1,7 +1,7 @@
 # Wye 2.0 Feature Inventory & Release Scope
 
 **Status:** Wye 2.0 public product-scope baseline; reconcile against the current `dev` branch before each new release  
-**Code reference:** `ericann/sf_extension_enterprise` branch `dev`  
+**Implementation reference:** Wye 2.0 development baseline; this public inventory records product scope and validation boundaries, not source-code access.  
 **Website reference:** `ericann/WYE` branch `main`  
 **Important:** Code-path review is not the same as end-to-end Salesforce validation. Items below must not be described as Sandbox-tested until the corresponding acceptance case has been executed and evidence retained.
 
