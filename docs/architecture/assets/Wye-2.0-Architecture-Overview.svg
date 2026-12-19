@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1900" viewBox="0 0 1600 1900" role="img" aria-labelledby="title desc">
 <title id="title">Wye 2.0 Architecture Overview</title>
-<desc id="desc">Bilingual architecture overview showing Wye Application, UI Core, Wye Core, and External Systems.</desc>
+<desc id="desc">Bilingual system architecture showing the application, UI runtime, Core capabilities and external systems, within Wye's Org Context Understanding direction.</desc>
 <defs>
   <style>
     text{font-family:Inter,"Segoe UI","Microsoft YaHei",Arial,sans-serif;fill:#172033}
@@ -27,9 +27,9 @@
   <marker id="arrowBoth" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
 </defs>
 <rect width="1600" height="1900" fill="#ffffff"/>
-<text x="800" y="76" text-anchor="middle" class="eyebrow">SALESFORCE RUNTIME WORKSPACE</text>
+<text x="800" y="76" text-anchor="middle" class="eyebrow">ORG CONTEXT UNDERSTANDING</text>
 <text x="800" y="132" text-anchor="middle" class="main">Wye 2.0</text>
-<text x="800" y="172" text-anchor="middle" class="sub">Architecture Overview · 架构全景</text>
+<text x="800" y="172" text-anchor="middle" class="sub">Multi-Org Foundation · Permission & Metadata Intelligence</text>
 
 <!-- Application -->
 <rect x="100" y="220" width="1400" height="300" rx="24" class="app"/>
@@ -81,14 +81,14 @@
 <text x="537" y="1235" text-anchor="middle" class="module">SF</text>
 <text x="537" y="1267" text-anchor="middle" class="micro">Capability</text>
 <rect x="685" y="1190" width="245" height="105" rx="14" class="cap"/>
-<text x="807" y="1235" text-anchor="middle" class="module">Search</text>
-<text x="807" y="1267" text-anchor="middle" class="micro">Capability</text>
+<text x="807" y="1235" text-anchor="middle" class="module">Resource Search</text>
+<text x="807" y="1267" text-anchor="middle" class="micro">Typed discovery</text>
 <rect x="955" y="1190" width="245" height="105" rx="14" class="cap"/>
 <text x="1077" y="1235" text-anchor="middle" class="module">Permission</text>
 <text x="1077" y="1267" text-anchor="middle" class="micro">Capability</text>
 <rect x="1225" y="1190" width="230" height="105" rx="14" class="cap"/>
-<text x="1340" y="1235" text-anchor="middle" class="module">Reference</text>
-<text x="1340" y="1267" text-anchor="middle" class="micro">Capability</text>
+<text x="1340" y="1235" text-anchor="middle" class="module">Metadata</text>
+<text x="1340" y="1267" text-anchor="middle" class="micro">Search · Describe</text>
 <rect x="145" y="1350" width="1310" height="115" rx="16" class="work"/>
 <text x="800" y="1400" text-anchor="middle" class="module">Work Context</text>
 <text x="800" y="1437" text-anchor="middle" class="small">工作数据与能力访问上下文 · Business Working Context</text>
