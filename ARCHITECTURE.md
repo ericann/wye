@@ -32,6 +32,9 @@ The long-term product objective is Org Context Understanding: combining the work
 
 ## 2. System architecture
 
+![Wye 2.0 system architecture](docs/architecture/assets/Wye-2.0-Architecture-Overview.svg)
+
+
 ```mermaid
 flowchart TB
     USER[Salesforce professional]
