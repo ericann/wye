@@ -60,8 +60,8 @@ We use accessed data only to provide the feature requested by the user, includin
 ## 3. Network Access & Data Sharing
 **3. 网络访问与数据共享**
 
-We **do not** sell, trade, or transfer your data to any third parties. 
-我们**绝不会**向任何第三方出售、交易或转让您的数据。
+We do not sell Salesforce content or share it with advertisers or unrelated third parties. To fulfill a feature you request, your browser sends requests directly to the Salesforce Org you select; Salesforce processes those requests under its own terms and policies.
+我们不会出售 Salesforce 内容，也不会将其提供给广告商或无关第三方。为完成您主动使用的功能，浏览器会直接向您选定的 Salesforce Org 发送请求；Salesforce 按其自身条款和政策处理这些请求。
 
 To provide these features, the Extension communicates directly with Salesforce domains for authentication and user-requested Org operations, including data, REST, Bulk API and metadata requests:
 为提供这些功能，扩展会直接与 Salesforce 域名通信，以完成身份验证和用户主动发起的 Org 操作，包括数据、REST、Bulk API 与 Metadata 请求：
