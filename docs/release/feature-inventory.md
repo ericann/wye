@@ -1,6 +1,6 @@
 # Wye 2.0 Feature Inventory & Release Scope
 
-**Status:** Release baseline for code/documentation reconciliation  
+**Status:** Wye 2.0 public product-scope baseline; reconcile against the current `dev` branch before each new release  
 **Code reference:** `ericann/sf_extension_enterprise` branch `dev`  
 **Website reference:** `ericann/WYE` branch `main`  
 **Important:** Code-path review is not the same as end-to-end Salesforce validation. Items below must not be described as Sandbox-tested until the corresponding acceptance case has been executed and evidence retained.
@@ -19,18 +19,18 @@ Wye is a Salesforce workspace for working across multiple Salesforce Orgs. It co
 | Org Access | Single Access | Uses the authorized OAuth connection and Salesforce Single Access endpoint to open the Org without another username/password entry in this Wye launch flow | Verify actual redirect/open behavior in a real Org, including session/token expiry |
 | Salesforce Page Integration | Show API Name | Uses Salesforce browser cookie session to retrieve record/layout context and display Object/Field API Names on supported record detail pages; supports copy | Test supported Lightning/Classic pages, field layouts, cookie/session behavior and permission failures |
 | Permission Analysis | User Access | One or more selected users; effective access for selected Objects/Fields and optional Records | TC-P01 and related cases |
-| Permission Analysis | User Compare | Exactly two selected users | TC-P02 |
+| Permission Analysis | User Compare | Exactly two distinct internal users; Object scope and/or optional Record scope; aligned comparison | TC-P02 |
 | Permission Analysis | Resource Exposure | Resolved provider population, Provider × Object matrix and Core Tree Projection for supported Object/Field scope | TC-P03 and provider/coverage evidence |
 | Permission Analysis | Record Exposure | Multiple selected records, evaluated using supported sharing/access evidence | TC-P04 and sharing cases |
-| Permission Analysis | Audit Export | CSV export and Print/Save PDF based on completed Core analysis results | Verify exported content, scope, coverage and PDF rendering |
+| Permission Analysis | Audit Export | CSV export and printable report generated from the completed Core analysis result | CSV and report HTML / print invocation were verified; manual OS-level Save as PDF was not verified in the documented acceptance run |
 | Bulk API 2.0 | Query | Bulk Query jobs and CSV result retrieval | Execute real Query job and inspect all result parts |
 | Bulk API 2.0 | Ingest INSERT | CSV-based insert | Verify successful and failed row results |
 | Bulk API 2.0 | Ingest UPDATE | CSV-based update; Id required | Verify successful and failed row results |
-| Bulk API 2.0 | Ingest UPSERT | UI exposes UPSERT operation, but no separate custom External ID selector is present | Must validate actual Salesforce matching behavior; do not claim arbitrary custom External ID selection |
+| Bulk API 2.0 | Ingest UPSERT | No separate External ID selector; Wye resolves the match field from Object Describe and the CSV header, requiring exactly one matching External ID field | Successful UPSERT was not verified in the documented release acceptance Org; do not present it as a validated success path |
 | Bulk API 2.0 | Ingest DELETE | CSV-based delete; Id required | Verify job and row results |
 | Bulk API 2.0 | Ingest HARD DELETE | CSV-based hard delete; Id required and Salesforce permissions/availability apply | Verify with disposable test records and suitable Org permissions |
 | Workspace | SOQL | Query and QueryAll; table/JSON result presentation and CSV export | Verify query modes, pagination and exported data |
-| Workspace | REST API | GET, POST, PUT, PATCH and DELETE with request params, headers and body | Verify representative read/write requests and error responses |
+| Workspace | REST API | GET, HEAD, POST, PUT, PATCH and DELETE with request params, headers and body | Verify representative read/write requests and error responses |
 | Workspace | History | Displays API and Debug WorkContext history from the connected runtime; not a permanent archive | Verify entries and host-disconnect behavior |
 | Workspace | Clear Debug Logs | ApexLog cleanup workflow | Verify count/size summary and actual deletion in Sandbox |
 | Metadata Search | Search scopes | Objects, Fields, Apex Classes, Apex Triggers, Visualforce Pages/Components, Aura, LWC, Flows, Validation Rules and custom Permission Sets; grouped results and Load more | Test representative metadata types and access-limited results |

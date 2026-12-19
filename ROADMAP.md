@@ -8,9 +8,13 @@ This roadmap describes product direction, not guaranteed release dates or claims
 
 本路线图描述产品方向，不构成发布日期承诺，也不代表规划能力已经交付。内部工程任务与实现决策由私有研发仓库管理。
 
-## Current release focus | 当前发布重点
+## Current product baseline | 当前产品基线
 
 ### Wye 2.0 — Runtime Workspace + Permission Analysis
+
+Wye 2.0 is the current documented product baseline. The bullets below describe the shipped product scope; the Changelog and User Guide define the specific workflows, validation status and limitations.
+
+Wye 2.0 是当前对外说明的产品基线。以下内容描述 2.0 产品范围；具体操作流程、验证状态和限制以更新日志及使用指南为准。
 
 - **Multi-Org Runtime:** reliable Org sessions and explicit execution context.
 - **Workspace:** a unified environment for supported SOQL, REST, bulk data and developer workflows.

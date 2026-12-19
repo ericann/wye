@@ -2,8 +2,8 @@
 **Last Updated:** 2026-12-18
 **Effective Date:** 2026-12-18
 
-This Privacy Policy explains how **Wye — Salesforce Workspace** ("Wye", "the Extension", "we", "us", or "our") handles your information. Wye is committed to protecting your privacy and ensuring you have a secure experience while diagnosing Salesforce permissions.
-本隐私政策解释了 **Wye — Salesforce Workspace**（以下简称“Wye”或“本扩展”）如何处理您的信息。Wye 致力于保护您的隐私，并确保您在诊断 Salesforce 权限时享有安全的体验。
+This Privacy Policy explains how **Wye — Salesforce Workspace** ("Wye", "the Extension", "we", "us", or "our") handles your information. Wye is committed to protecting your privacy while you connect Salesforce Orgs, work with Salesforce data and APIs, and investigate effective access.
+本隐私政策解释了 **Wye — Salesforce Workspace**（以下简称“Wye”或“本扩展”）如何处理您的信息。Wye 致力于保护您的隐私，让您能够在连接 Salesforce Org、操作 Salesforce 数据与 API、调查有效访问权限时安心使用。
 
 ---
 
@@ -25,23 +25,32 @@ When you use the sidebar on a Salesforce page, Wye reads the `sid` session cooki
 
 ### 1.2 Salesforce Metadata & Permission Data
 **Salesforce 元数据与权限数据**
-To provide our core features (User Access, Resource Exposure, Record Exposure, etc.), Wye fetches metadata (e.g., profiles, permission sets, object/field permissions) and record-sharing information from your Salesforce Org via official APIs.
+To provide its 2.0 features, Wye sends user-authorized requests directly to Salesforce for the selected Org. Depending on the feature, this includes SOQL and REST requests, Bulk API 2.0 jobs, metadata and Describe information, permission-provider records, object and field permissions, and supported record-sharing context. The connected Salesforce user's permissions and Salesforce policies remain authoritative.
+
+为提供 2.0 功能，Wye 会针对用户选定的 Org，直接向 Salesforce 发送经用户授权的请求。根据所使用的功能，请求可能涉及 SOQL 和 REST、Bulk API 2.0 作业、Metadata 与 Describe 信息、权限 Provider 记录、对象与字段权限，以及当前支持范围内的记录共享上下文。已连接 Salesforce 用户的权限及 Salesforce 自身策略始终有效。
 为了提供核心功能（用户权限分析、资源暴露、记录暴露等），Wye 通过官方 API 从您的 Salesforce 组织获取元数据（如配置文件、权限集、对象/字段权限）以及记录共享信息。
 
-**Data Processing:** All data fetching and calculation are processed **entirely locally in your browser**. We do not operate any backend servers. No data is uploaded anywhere; API responses are cached only on your own device, as described in section 4.
-**数据处理原则：** 所有数据获取和计算均**完全在您的浏览器本地**进行。我们不运营任何后端服务器。没有任何数据会被上传；API 响应仅缓存在您自己的设备上，详见第 4 节。
+**Data Processing:** Wye performs its feature logic and analysis in your browser and does not operate a Wye backend for Salesforce content. Requests and the data required to fulfill them are sent directly between your browser and the Salesforce Org you selected. Salesforce responses and working data are cached only in your browser's extension storage and memory, as described in section 4. Wye does not upload Salesforce content to servers operated by Wye.
+**数据处理原则：** Wye 在浏览器中执行功能逻辑与分析，不为 Salesforce 内容运营 Wye 后端。请求及完成请求所需的数据由浏览器直接发送至您选定的 Salesforce Org。Salesforce 返回的数据和工作数据仅缓存在浏览器扩展存储与内存中，详见第 4 节。Wye 不会将 Salesforce 内容上传至 Wye 运营的服务器。
 
 ---
 
 ## 2. How We Use Your Information
 **2. 我们如何使用您的信息**
 
-We use the accessed data strictly to:
-- Authenticate your Salesforce session securely.
-- Calculate and visualize the permission trees, object/field access, and record-level access within the Extension's sidebar.
-我们严格仅将访问的数据用于：
-- 安全地验证您的 Salesforce 会话。
-- 在扩展侧边栏内计算并可视化权限树、对象/字段访问权限以及记录级访问权限。
+We use accessed data only to provide the feature requested by the user, including:
+- Salesforce authentication and Org connection management.
+- SOQL, REST and Bulk API 2.0 operations initiated by the user.
+- Metadata search and Show API Name on supported Salesforce record pages.
+- Permission Analysis, result presentation and audit exports.
+- Local runtime History and user-requested Debug Log cleanup.
+
+我们仅将访问的数据用于提供用户主动使用的功能，包括：
+- Salesforce 身份验证与 Org 连接管理。
+- 用户发起的 SOQL、REST 和 Bulk API 2.0 操作。
+- Metadata Search，以及在受支持的 Salesforce 记录页面显示 Show API Name。
+- Permission Analysis、结果呈现和审计导出。
+- 本地运行时 History，以及用户主动执行的 Debug Log 清理。
 
 **Limited Use Commitment:** Wye's use of data obtained from Salesforce APIs strictly adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the **Limited Use** requirements. Your data is only used to provide the visible features of the Extension and is never used for advertising, profiling, or sold to third parties.
 **有限使用承诺：** Wye 对从 Salesforce API 获取的数据的使用严格遵守 Chrome 应用商店的用户数据政策，包括**有限使用 (Limited Use)** 要求。您的数据仅用于提供本扩展的可见功能，绝不用于广告、用户画像分析或出售给第三方。
@@ -51,11 +60,11 @@ We use the accessed data strictly to:
 ## 3. Network Access & Data Sharing
 **3. 网络访问与数据共享**
 
-We **do not** sell, trade, or transfer your data to any third parties. 
-我们**绝不会**向任何第三方出售、交易或转让您的数据。
+We do not sell Salesforce content or share it with advertisers or unrelated third parties. To fulfill a feature you request, your browser sends requests directly to the Salesforce Org you select; Salesforce processes those requests under its own terms and policies.
+我们不会出售 Salesforce 内容，也不会将其提供给广告商或无关第三方。为完成您主动使用的功能，浏览器会直接向您选定的 Salesforce Org 发送请求；Salesforce 按其自身条款和政策处理这些请求。
 
-To ensure transparency, the Extension's network requests are restricted exclusively to official Salesforce domains to execute SOQL queries and metadata retrieval:
-为了确保透明度，本扩展的网络请求受到严格限制，仅向官方 Salesforce 域名发起 SOQL 查询和元数据检索：
+To provide these features, the Extension communicates directly with Salesforce domains for authentication and user-requested Org operations, including data, REST, Bulk API and metadata requests:
+为提供这些功能，扩展会直接与 Salesforce 域名通信，以完成身份验证和用户主动发起的 Org 操作，包括数据、REST、Bulk API 与 Metadata 请求：
 - `https://*.salesforce.com/*`
 - `https://*.force.com/*`
 
@@ -80,12 +89,13 @@ To ensure transparency, the Extension's network requests are restricted exclusiv
 
 We implement industry-standard security measures:
 - **OAuth 2.0 PKCE:** Prevents authorization code interception attacks.
-- **Zero Backend Architecture:** Eliminates the risk of data breaches on a central server.
-- **Local Processing:** Keeps sensitive Salesforce configuration data within your controlled environment.
-我们实施行业标准的安全措施：
-- **OAuth 2.0 PKCE：** 防止授权码拦截攻击。
-- **零后端架构：** 消除中央服务器数据泄露的风险。
-- **本地处理：** 将敏感的 Salesforce 配置数据保留在您受控的环境内。
+- **No Wye-hosted Salesforce data backend:** Wye does not upload Salesforce content to Wye-operated servers.
+- **Local processing and storage:** Feature logic runs in the browser; local cache and OAuth storage remain in the browser extension environment.
+
+我们实施以下安全措施：
+- **OAuth 2.0 PKCE：** 降低授权码被截获的风险。
+- **不设 Wye Salesforce 数据后端：** Wye 不会将 Salesforce 内容上传至 Wye 运营的服务器。
+- **本地处理与存储：** 功能逻辑在浏览器中运行；本地缓存和 OAuth 存储保留在浏览器扩展环境中。
 
 ---
 
@@ -95,8 +105,8 @@ We implement industry-standard security measures:
 **Revoking Access:** You can revoke Wye's access to your Salesforce Org at any time. To do so, log into Salesforce, go to **Setup** > **Connected Apps OAuth Usage**, and click "Revoke" next to Wye. Alternatively, you can uninstall the Extension.
 **撤销访问权：** 您可以随时撤销 Wye 对您的 Salesforce 组织的访问权限。请登录 Salesforce，前往**设置 (Setup)** > **连接的应用程序 OAuth 使用情况 (Connected Apps OAuth Usage)**，在 Wye 旁边点击“撤销 (Revoke)”。或者，您也可以直接卸载本扩展。
 
-**GDPR & Data Subject Rights:** Since Wye processes data locally on your device and does not transmit it to any central server or maintain a database of personal data, the traditional data controller/processor relationship does not apply to your Salesforce data. If you have any concerns, please contact us.
-**GDPR 与数据主体权利：** 由于 Wye 在您的设备上本地处理数据，不将其传输到任何中央服务器，也不维护个人数据库，因此传统的数据控制者/处理者关系不适用于您的 Salesforce 数据。如果您有任何疑虑，请联系我们。
+**GDPR & Data Subject Rights:** Wye does not receive Salesforce content on a Wye-operated backend. The Salesforce Org administrator and the organization using the Extension remain responsible for their Salesforce data, access configuration and legal basis for processing. If you have questions about Wye's handling of information or wish to contact the developer, use the contact details below.
+**GDPR 与数据主体权利：** Wye 不会通过 Wye 运营的后端接收 Salesforce 内容。使用本扩展的组织及其 Salesforce Org 管理员仍需负责 Salesforce 数据、访问配置及相关处理的合法依据。如需了解 Wye 如何处理信息或联系开发者，请使用下方联系方式。
 
 ---
 

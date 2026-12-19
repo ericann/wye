@@ -10,12 +10,12 @@
 <h3>Salesforce Operations</h3><ul>
 <li><strong>SOQL：</strong>查询 Salesforce 数据，支持对象发现、基于元数据的默认查询字段及分页结果。</li>
 <li><strong>REST：</strong>在 Workspace 中调用 Salesforce REST 资源，支持 GET、POST、PUT、PATCH、DELETE 和 HEAD。</li>
-<li><strong>Bulk API 2.0：</strong>执行 Bulk Query，以及已验证的 INSERT、UPDATE、DELETE 数据操作。</li>
+<li><strong>Bulk API 2.0：</strong>执行 Bulk Query，并通过 CSV Ingest 提交 INSERT、UPDATE、UPSERT、DELETE 和 HARD DELETE。已记录的发布验收验证了 INSERT、UPDATE 和 DELETE 成功路径；UPSERT 与 HARD DELETE 成功路径尚未验证。</li>
 <li><strong>Metadata：</strong>在 Workspace 中检查 Salesforce Metadata、对象与字段信息。</li>
 </ul>
 <h3>Permission Intelligence</h3><p><strong>理解实际访问权限，而不只是被分配的权限。</strong>通过统一的分析模型，从四个互补视角分析访问情况：</p><ul>
 <li><strong>User Access</strong> — 检查指定用户对所选对象、字段和记录的评估结果。</li>
-<li><strong>User Compare</strong> — 对比恰好两名内部用户的权限评估结果。</li>
+<li><strong>User Compare</strong> — 对恰好两名内部用户，在选定 Object 和/或可选 Record 范围内进行权限比较。</li>
 <li><strong>Resource Exposure</strong> — 分析所选资源在用户群体中的暴露情况。</li>
 <li><strong>Record Exposure</strong> — 检查指定记录的评估访问路径及已检索到的共享证据。</li>
 </ul>
