@@ -29,22 +29,22 @@ Salesforce session policies, token validity and the permissions of the connected
 ## Work with Salesforce data and APIs
 
 - **SOQL:** Build and run SOQL Query and QueryAll requests; review results in table or JSON form and export CSV.
-- **REST API:** Send GET, POST, PUT, PATCH and DELETE requests with configurable parameters, headers and request bodies.
+- **REST API:** Send GET, HEAD, POST, PUT, PATCH and DELETE requests with configurable parameters, headers and request bodies. HEAD returns response metadata without a response body.
 - **Bulk API 2.0 Query:** Run bulk queries and retrieve CSV result files.
 - **Bulk API 2.0 Ingest:** Submit CSV files for INSERT, UPDATE, UPSERT, DELETE and HARD DELETE operations. Review Salesforce Job status and row-level results.
 
-The current Ingest interface does not provide a separate custom External ID field selector for UPSERT. Verify the matching behavior required by your Salesforce Org before relying on UPSERT for a particular data model.
+The current Ingest interface does not provide a separate External ID selector. For UPSERT, Wye checks the selected Object's Describe metadata and the CSV header, then resolves the match field only when exactly one External ID field is present. The successful UPSERT path was not verified in the documented release acceptance Org; validate the target Org and matching field before relying on it.
 
 ## Investigate Salesforce permissions
 
 Wye provides four independent Permission Analysis scenarios:
 
 - **User Access:** Investigate access for one or more selected users.
-- **User Compare:** Compare the access of exactly two selected users.
+- **User Compare:** Compare exactly two distinct internal users across selected Objects and/or optional Records.
 - **Resource Exposure:** Review the resolved provider population and supported Object- and Field-level access exposure.
 - **Record Exposure:** Investigate multiple selected records using supported sharing and access evidence.
 
-Review results through Overview, Matrix, List and Tree presentations. Completed analyses can be exported as CSV or printed/saved as PDF. Collection coverage and supported scope are part of the result; incomplete collection must not be interpreted as proof of No Access.
+Review results through Overview, Matrix, List and Tree presentations. Completed analyses can be exported as CSV or opened as a printable audit report. The browser print workflow is available; manual completion of the operating-system Save as PDF step was not verified in the documented acceptance run. Collection coverage and supported scope are part of the result; incomplete collection must not be interpreted as proof of No Access.
 
 ## Find Salesforce metadata
 
