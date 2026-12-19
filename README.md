@@ -22,12 +22,12 @@ Reference / Resource Relationship 分析仍属于未来规划，**不属于 Wye 
 
 ## Explore Wye | 了解 Wye
 
-- [Official website — English](https://ericann.github.io/WYE/)
-- [官方网站 — 中文](https://ericann.github.io/WYE/zh/)
-- [Features and capabilities](https://ericann.github.io/WYE/features.html)
-- [Documentation](https://ericann.github.io/WYE/documentation.html)
-- [Use cases](https://ericann.github.io/WYE/use-cases.html)
-- [Changelog](https://ericann.github.io/WYE/changelog.html)
+- [Official website — English](https://ericann.github.io/wye/)
+- [官方网站 — 中文](https://ericann.github.io/wye/zh/)
+- [Features and capabilities](https://ericann.github.io/wye/features.html)
+- [Documentation](https://ericann.github.io/wye/documentation.html)
+- [Use cases](https://ericann.github.io/wye/use-cases.html)
+- [Changelog](https://ericann.github.io/wye/changelog.html)
 - [Product roadmap](./ROADMAP.md)
 - [Privacy Policy](./Privacy%20Policy.md)
 
@@ -40,9 +40,9 @@ Reference / Resource Relationship 分析仍属于未来规划，**不属于 Wye 
 
 ## Project status | 项目状态
 
-Wye 2.0 is under preparation. Public product pages describe intended capabilities and must distinguish shipped behavior from planned work. Release-specific availability, coverage and limitations will be recorded in the changelog and documentation.
+Wye 2.0 is the current product baseline documented in this repository. The website describes the 2.0 product scope; the Chrome Web Store listing remains the source for the version currently distributed to users. Shipped behavior, validation status and known limitations are distinguished in the Changelog and Documentation.
 
-Wye 2.0 正在准备中。公开页面应区分已交付能力与规划内容。每个版本的实际可用性、分析覆盖范围和已知限制将记录在 Changelog 与 Documentation 中。
+Wye 2.0 是本仓库当前对外说明的产品基线。官网描述 2.0 产品范围；用户实际获取的发布版本以 Chrome 应用商店页面为准。Changelog 与 Documentation 分别说明已交付能力、验证状态和已知限制。
 
 ## Privacy and support | 隐私与反馈
 
