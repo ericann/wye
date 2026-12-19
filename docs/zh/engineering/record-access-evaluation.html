@@ -6,7 +6,7 @@
 <h2>1. Graph 表达证据拓扑，不承担最终评估</h2>
 <p><code>PermissionGraphBuilder</code> 创建 User、Role、Group、Provider、Object、OWD、Field 和 Record 等类型化节点。边表达来源关系：User → Role、Role → Parent Role、User → 已分配 Provider、GroupMember 成员关系、Provider → Object 权限、Object → OWD，以及 Share → Record。</p>
 <p>Graph 不持有业务记录，也不直接计算访问权限。它保留关系事实，Evaluator 再从同一份 <code>PermissionModel</code> 快照读取对应业务数据。即使某个端点节点缺失，GraphBuilder 仍保留已知关系边：端点缺失意味着覆盖不完整，不代表关系不存在。</p>
-<p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionGraphBuilder.ts">源码：PermissionGraphBuilder.ts</a></p>
+<p>源码：PermissionGraphBuilder.ts</p>
 <h2>2. 评估单位：一个 Record × User</h2>
 <p><code>RecordAccessEvaluator.evaluate()</code> 对每个请求的 Record × User 组合生成一个 <code>RecordPermissionEvaluation</code>。结果包含 Record / Object 身份、User 身份、评估状态、原因、适用的 OWD 基线、Provider 级 Object 权限上下文，以及记录访问路径。</p>
 <p>Provider Object 权限事实从 <code>GRANTS_OBJECT_PERMISSION</code> 边收集；随后 Evaluator 通过 <code>ASSIGNED_PERMISSION_SET</code> 解析该 User 实际分配的 Provider。Object Read/Edit/Delete 与提升权限 ViewAll / ModifyAll 分别保留，作为记录访问评估的不同输入。</p>
@@ -33,5 +33,5 @@
 <h2>9. 能力边界</h2>
 <ul><li>当前不会从 Sharing Rule 定义完整重建共享规则；Evaluator 消费实际检索到的 Share 证据。</li><li>Restriction Rules 不在当前 Permission Analysis 范围内。</li><li><code>UserRecordAccess</code> 不进入默认推断链路；调用方可以主动查询并用于结果验证。</li><li>不支持的 Share Object 和 OWD 模型会显式标记，不会静默当作“没有 Share”。</li><li>Permission 2.0 当前仅支持 Salesforce 内部用户。</li></ul>
 <h2>实现与验证</h2>
-<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/RecordAccessEvaluator.ts">RecordAccessEvaluator.ts</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/RecordAccessEvidence.ts">RecordAccessEvidence.ts</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">Permission 领域契约</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/docs/testing/wye-acceptance/Wye%202.0%20Release%20Acceptance%20Report.md">Wye 2.0 发布验收报告</a></li></ul>
-<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
+<ul><li>RecordAccessEvaluator.ts</li><li>RecordAccessEvidence.ts</li><li>Permission 领域契约</li><li><a href="https://ericann.github.io/wye/acceptance-summary.html">Wye 2.0 发布验收报告</a></li></ul>
+<p><a href="../engineering.html">← 返回 Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Workspace</p></div></footer></body></html>
