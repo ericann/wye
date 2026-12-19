@@ -1,55 +1,79 @@
 # Wye Product Roadmap | 产品路线图
 
-> Wye is a Salesforce Runtime Workspace. Multi-Org Runtime is the foundation, Workspace is the operating environment, and Permission Analysis is the primary domain capability.
+> **Long-term direction:** Understand Salesforce Orgs through metadata, permissions and operational context to support sustainable data governance and effective use.
 >
-> Wye 是 Salesforce Runtime Workspace。Multi-Org Runtime 是运行基础，Workspace 是统一工作环境，Permission Analysis 是核心领域能力。
+> **长期方向：** 基于 Metadata、Permission 和运行上下文深入理解 Salesforce Org，支持持续的数据治理与有效使用。
 
-This roadmap describes product direction, not guaranteed release dates or claims that planned capabilities are already shipped. Internal engineering tasks and implementation decisions remain in the private development repository.
+This roadmap describes product direction, not guaranteed release dates or claims that planned capabilities are already shipped. The strategic vision and capability model remain stable; releases are milestones that advance them.
 
-本路线图描述产品方向，不构成发布日期承诺，也不代表规划能力已经交付。内部工程任务与实现决策由私有研发仓库管理。
+本路线图描述产品方向，不构成发布日期承诺，也不代表规划能力已经交付。长期愿景与能力模型保持稳定；每个 Release 都是推动其实现的阶段性里程碑。
 
-## Current product baseline | 当前产品基线
+## Strategic capability model | 战略能力模型
 
-### Wye 2.0 — Runtime Workspace + Permission Analysis
+### Foundation — Multi-Org Workspace | 基础：多 Org 工作空间
 
-Wye 2.0 is the current documented product baseline. The bullets below describe the shipped product scope; the Changelog and User Guide define the specific workflows, validation status and limitations.
+Establish a unified, explicit working context across Salesforce Orgs. Continue improving Org identity, session reliability, environment switching and the operational workspace for supported Salesforce workflows.
 
-Wye 2.0 是当前对外说明的产品基线。以下内容描述 2.0 产品范围；具体操作流程、验证状态和限制以更新日志及使用指南为准。
+在多个 Salesforce Org 之间建立统一、明确的工作上下文。持续完善 Org 身份、Session 可靠性、环境切换，以及承载受支持 Salesforce 工作流的统一工作空间。
 
-- **Multi-Org Runtime:** reliable Org sessions and explicit execution context.
-- **Workspace:** a unified environment for supported SOQL, REST, bulk data and developer workflows.
-- **Permission Analysis:** User Access, User Compare, Resource Exposure and Record Exposure, with explainable results and explicit coverage / failure semantics.
-- **Release quality:** automated checks, lifecycle regression, real Salesforce Org acceptance, user documentation and Chrome Web Store release.
+### Intelligence pillar — Permission Intelligence | 智能支柱：权限智能
 
-### Wye 2.0 — 运行时工作空间与权限分析
+Deepen the model-driven explanation of effective access. Improve provider resolution, permission evaluation, record-access evidence, scenario consistency, auditability and validation quality.
 
-- **Multi-Org Runtime：** 可靠的 Org Session 与明确的执行上下文。
-- **Workspace：** 统一承载当前版本支持的 SOQL、REST、批量数据与开发工作流。
-- **Permission Analysis：** 用户访问、用户比较、资源暴露与记录暴露，提供可解释结果并明确 Coverage 与失败语义。
-- **发布质量：** 自动化检查、生命周期回归、真实 Salesforce Org 验收、用户文档与 Chrome Web Store 发布。
+深化基于模型的有效访问解释能力，持续完善 Provider 解析、权限评估、记录访问证据、场景一致性、审计能力和验证质量。
 
-## Future direction | 后续方向
+### Intelligence pillar — Metadata Intelligence | 智能支柱：Metadata 智能
 
-### Reference / Resource Relationship Analysis
+Progress from metadata discovery and structural inspection toward richer Org understanding. Build explicit resource models, broaden metadata coverage, establish evidence-backed relationships and progressively support dependency and impact analysis.
 
-Explore relationships among Salesforce metadata resources through an evidence-backed Resource / Relationship model. This is future product direction and is not included in the Wye 2.0 launch scope.
+从 Metadata 发现和结构检查出发，逐步深化 Org 理解。建立明确的资源模型、扩大 Metadata 覆盖范围、形成有证据支撑的资源关系，并逐步支持依赖和影响分析。
 
-通过有证据支撑的 Resource / Relationship 模型探索 Salesforce Metadata 资源之间的关系。这是后续产品方向，不属于 Wye 2.0 发布范围。
+## Wye 2.0 — Current documented baseline | 当前文档化基线
 
-### Advanced Org Analysis
+Wye 2.0 is a significant milestone in the evolution toward Org Context Understanding:
 
-Consider cross-resource investigation, impact analysis and carefully scoped what-if evaluation only after the runtime and Permission foundations have been validated through real usage.
+- Multi-Org Workspace provides the foundation for working across authorized Orgs.
+- Permission Intelligence has reached a substantial implementation milestone with four analysis perspectives and a model/evidence-oriented result structure.
+- Metadata Search and Describe-based structural information provide the current resource-discovery foundation for future Metadata Intelligence.
+- Workspace hosts supported SOQL, REST and Bulk data workflows as operational capabilities.
 
-只有在 Runtime 与 Permission 基础能力经过真实使用验证后，再考虑跨资源调查、影响分析与边界明确的模拟评估。
+Wye 2.0 是迈向 Org Context Understanding 的重要阶段：
 
-## Status | 状态说明
+- Multi-Org Workspace 为跨授权 Org 工作提供基础。
+- Permission Intelligence 已形成具有实质内容的实现里程碑，包含四种分析视角及面向 Model / Evidence 的结果结构。
+- Metadata Search 和基于 Describe 的结构信息构成未来 Metadata Intelligence 的当前资源发现基础。
+- Workspace 承载受支持的 SOQL、REST 和 Bulk 数据工作流，作为日常操作能力。
 
-- Roadmap items describe intended direction, not current availability.
+The documented baseline is not a claim that the long-term vision is complete. Check the Changelog, User Guide and acceptance reports for delivered scope and validation evidence.
+
+当前文档基线不代表长期愿景已经完成。实际交付范围和验证证据应以 Changelog、User Guide 和验收报告为准。
+
+## Release philosophy | Release 原则
+
+Every release should identify:
+
+1. Which strategic capability it advances.
+2. What concrete user value is delivered now.
+3. What code, automated tests, browser tests and real-Org evidence support the claims.
+4. Which planned capabilities remain future work.
+
+每次 Release 都应明确：
+
+1. 推动了哪一项战略能力。
+2. 当前为用户带来了什么具体价值。
+3. 有哪些代码、自动化测试、浏览器测试和真实 Org 证据支撑交付声明。
+4. 哪些能力仍属于后续方向。
+
+## Status conventions | 状态口径
+
+- Roadmap describes intended direction, not current availability.
 - Changelog records shipped functionality.
-- Documentation records supported workflows, coverage and known limitations.
-- Priorities are guided by reliability, verifiability and practical investigation value rather than feature count.
+- Documentation describes supported workflows and their boundaries.
+- Acceptance reports record executed validation; planned test cases are not passed tests.
+- The Chrome Web Store listing is the source for the version currently distributed to users.
 
 - Roadmap 描述规划方向，不代表当前已经可用。
-- Changelog 记录实际交付的功能。
-- Documentation 说明支持的工作流、覆盖范围与已知限制。
-- 优先级以可靠性、可验证性和实际调查价值为依据，而不是单纯增加功能数量。
+- Changelog 记录实际交付功能。
+- Documentation 说明支持的工作流及其边界。
+- 验收报告记录实际执行的验证；计划测试用例不等于已通过测试。
+- Chrome Web Store 页面是用户当前获取版本的来源。
