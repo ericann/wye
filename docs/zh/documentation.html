@@ -44,7 +44,7 @@
 <h2 id="audit">6. 导出 Permission Audit 审计报告</h2><p>Audit 导出使用 Core 保留的分析结果及其审计快照。必须先完成分析；当对应结果就绪后，才会显示导出操作。</p>
 <h3>导出 CSV</h3><ol><li>完成一次 Permission Analysis，并确认结果已经就绪。</li><li>点击 <strong>Export CSV</strong>。</li><li>保存下载文件，使用电子表格或文本编辑器打开。</li><li>检查分析范围、用户、Provider Object 权限、Provider Field 权限、用户有效权限、Record Evaluations 和 Coverage 等部分。</li></ol>
 <h3>打印或保存 PDF</h3><ol><li>完成 Permission Analysis，并确认结果已经就绪。</li><li>点击 <strong>Print / Save PDF</strong>。</li><li>如果浏览器询问，请允许 Wye 打开弹窗。随后会打开报告窗口。</li><li>在浏览器打印对话框中选择打印机，或选择 <strong>Save as PDF</strong>。</li><li>检查分页并保存报告。</li></ol>
-<p>CSV 和 PDF 使用 Core 基于已完成分析快照构建的同一份 Audit Package。UI 只负责将该快照转换为导出格式；导出不会再次向 Salesforce 采集数据，也不会重新计算权限。报告反映的是捕获时的状态，而不是实时权限视图。</p>
+<p>CSV 和可打印报告使用 Core 基于已完成分析快照构建的同一份 Audit Package。UI 只负责将该快照转换为导出格式；导出不会再次向 Salesforce 采集数据，也不会重新计算权限。报告反映的是捕获时的状态，而不是实时权限视图。浏览器打印流程可用；但已记录的发布验收尚未完成人工操作系统打印对话框中的“另存为 PDF”步骤。</p>
 
 <h2 id="batch">7. Batch — Bulk API 2.0</h2>
 <p>在 Side Panel 中打开 <strong>Batch</strong>。Batch 提供两个工作流：Bulk API 2.0 Query 和 Bulk API 2.0 Ingest。两者都针对当前 Active Org 执行，因此开始前请检查顶部 Org。</p>
