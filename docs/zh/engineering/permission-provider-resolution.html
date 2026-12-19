@@ -10,12 +10,12 @@
 <p>Permission 领域模型使用 Salesforce <code>PermissionSet</code> 记录 ID 作为 Profile、Permission Set 和 PSG 权限事实的统一 Provider Key。领域模型将其称为 <em>shadow PS ID</em>。原始 Profile ID 或 PermissionSetGroup ID 作为 Provider 领域记录的 Parent Identity 保留，不会替代权限值上的统一 Key。</p>
 <ul><li>Profile 权限事实使用对应的 PermissionSet ID；原始 Profile ID 保留为 Parent Identity。</li><li>直接 Permission Set 权限事实使用该 PermissionSet ID。</li><li>PSG 聚合权限事实使用 PSG 的 PermissionSet Shadow ID；组件权限仍保留各自的 PermissionSet ID。</li></ul>
 <p>因此，消费者可以通过权限事实的 ID 稳定定位 Provider，再单独解析 Provider 领域身份与展示元数据。</p>
-<p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">源码：<code>src/core/domain/permission.ts</code></a></p>
+<p>源码：<code>src/core/domain/permission.ts</code></p>
 <h2>3. 从 Assignment 和 Component 解析 Provider Scope</h2>
 <p><code>PermissionDefService.getProviderScope()</code> 根据 Assignment 及其关联的 PermissionSet 数据进行分类：</p>
 <ol><li>读取 <code>PermissionSetAssignment.PermissionSetId</code> 及关联的 <code>PermissionSet</code>。</li><li>如果 <code>Type === "Group"</code> 或存在 <code>PermissionSetGroupId</code>，则识别为 PSG Provider。Assignment 中的 PermissionSet ID 就是 PSG Shadow ID。</li><li>如果 <code>Type === "Profile"</code> 或存在 <code>ProfileId</code>，则识别为 Profile Provider；否则识别为直接分配的 Permission Set。</li><li>建立 <code>PermissionSetGroupId → PSG Shadow ID</code> 的映射。</li><li>遍历 <code>PermissionSetGroupComponent</code> 记录，将每条 Component 的 <code>PermissionSetId</code> 加入对应 PSG 的成员列表，并去除重复 ID。</li></ol>
 <p>最终得到明确的 Provider Scope：<code>profile[]</code>、<code>ps[]</code>，以及 <code>psg: Record&lt;groupShadowId, componentPsIds[]&gt;</code>。这样计算器既能保留组件级权限事实，也能单独生成 PSG 聚合结果。</p>
-<p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionDefService.ts">源码：<code>PermissionDefService.ts</code> — <code>getProviderScope()</code></a></p>
+<p>源码：<code>PermissionDefService.ts</code> — <code>getProviderScope()</code></p>
 <h2>4. Muting 识别与计算顺序</h2>
 <p>当前实现通过组件 PermissionSet ID 的 <code>0QM</code> 前缀识别 Muting Provider，并将这些 ID 收集为集合。Object 与 Field 权限计算使用同一份 Muting Provider 身份集合。</p>
 <div class="callout"><strong>关键点：</strong>Muting 不会作为一个“负权限 Provider”参与用户全局权限合并。它是在计算所属 PSG 的组件聚合结果时应用的。</div>
@@ -26,7 +26,7 @@
 <p><code>ObjectPermissionOperator.merge()</code> 对每个支持的 Object 权限位执行布尔 OR：Read、Create、Edit、Delete、ViewAll、ModifyAll 和 ViewAllFields。ViewAllRecords 与 ModifyAllRecords 不会被折叠进 CRUD 位，而是作为独立事实保留。</p>
 <p><code>ObjectPermissionOperator.mute()</code> 只有在 Muting 组件对应权限位为 true 时，才会清除目标聚合结果中的该权限位。也就是说，先构建授权集合，再由 Muting 对应位执行扣减。</p>
 <p>Object 算子与 Field 算子明确分离。两种权限有不同的数据结构和语义，不应通过模糊的通用规则解释。</p>
-<p><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionOperator.ts">源码：<code>PermissionOperator.ts</code></a></p>
+<p>源码：<code>PermissionOperator.ts</code></p>
 <h2>6. Field-Level Security：先完成组件计算，再进行 PSG 聚合</h2>
 <p>字段计算不只是简单合并。Wye 对请求范围内且可进行权限控制的字段应用以下规则：</p>
 <ul><li><strong>范围过滤：</strong>Describe 中标记为 <code>permissionable === false</code> 的字段不会进入 Field Permission 采集与计算，也不会被输出为 No Access。</li><li><strong>显式事实：</strong>检索到的 <code>FieldPermissions</code> 记录会被标准化为 Provider 级 Read / Edit 值。</li><li><strong>不继承 Object CRUD：</strong>Object Read / Edit 不会自动转化为 Field Read / Edit。</li><li><strong>ViewAllFields：</strong>该 Object 权限会为范围内可授权字段提供 Field Read，但不会授予 Field Edit。</li><li><strong>Compound Field：</strong>当子字段没有显式权限记录时，实现可根据 Describe 关系元数据使用其 Compound Parent 的 FieldPermissions 记录；不会无条件把父字段权限复制给所有子字段。</li></ul>
@@ -39,7 +39,7 @@
 <ul><li>不负责查询 Salesforce 数据；它消费 <code>PermissionModel</code> 快照。</li><li>不负责构建完整 Model，也不负责解析 Provider 展示名称和标签。</li><li>不负责选择某个用户实际拥有的 Provider 集合。</li><li>不负责记录访问评估；Record Access 属于独立计算域。</li></ul>
 <h2>9. 验证依据</h2>
 <p>Wye 2.0 发布验收报告记录了四种 Permission 视图在真实 Org 测试数据上的执行情况，其中包括 Profile / Permission Set / PSG / Muting、Object CRUD、FLS 和 System Permission 检查。报告也披露了本轮验收边界：323 条矩阵中有 158 条 BLOCKED，因此不能将本轮描述为全量矩阵覆盖。</p>
-<ul><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/docs/testing/wye-acceptance/Wye%202.0%20Release%20Acceptance%20Report.md">发布验收报告 — Permission 2.0 结果与覆盖情况</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionDefService.ts">实现：PermissionDefService</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/capability/permission/PermissionOperator.ts">实现：PermissionOperator</a></li><li><a href="https://github.com/ericann/sf_extension_enterprise/blob/dev/src/core/domain/permission.ts">领域契约：permission.ts</a></li></ul>
+<ul><li><a href="https://ericann.github.io/wye/zh/acceptance-summary.html">发布验收报告 — Permission 2.0 结果与覆盖情况</a></li><li>实现：PermissionDefService</li><li>实现：PermissionOperator</li><li>领域契约：permission.ts</li></ul>
 <div class="callout"><strong>当前范围：</strong>Permission 2.0 支持 Salesforce 内部用户。External User 和 Guest User 不属于当前受支持的审计范围。本文描述 Provider Definition 层，不代表 Wye 完整重建 Salesforce 的所有共享与限制机制。</div>
 <p><a href="../engineering.html">← 返回 Engineering</a></p>
-</div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Runtime Workspace</p></div></footer></body></html>
+</div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Workspace</p></div></footer></body></html>
