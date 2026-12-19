@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="解析 Wye Metadata Search 与 Describe 如何发现 Salesforce Org 资源，并建立可检索、可检查的结构上下文。"><link rel="canonical" href="https://ericann.github.io/wye/zh/engineering/metadata-discovery-and-structure.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/engineering/metadata-discovery-and-structure.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/engineering/metadata-discovery-and-structure.html"><title>Metadata 发现与结构上下文 — Wye 工程技术</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../index.html">Wye</a><nav><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../engineering/metadata-discovery-and-structure.html" lang="en">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 06 / METADATA INTELLIGENCE FOUNDATION</p><h1>Metadata 发现与结构上下文。</h1><p>说明 Wye 如何发现 Salesforce 资源、解析其结构 Metadata，并让搜索执行始终绑定明确的 Org 上下文。</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← 工程技术</a></p>
+<h2>1. Metadata Intelligence 首先要知道 Org 中有什么</h2>
+<p>理解配置之前，首先需要发现 Org 中有哪些资源，并检查这些资源的结构契约。Wye 2.0 通过两种互补机制建立这一基础：Metadata Search 用于定位受支持的资源；Describe 用于解析 Salesforce 对象与字段结构，为后续检查和操作提供依据。</p>
+<p>这两者属于资源发现和结构检查能力，是 Metadata Intelligence 持续深化的基础，但不能等同于完整的配置关系图或通用依赖影响分析。</p>
+<h2>2. Search 是按资源类型组织的发现管线</h2>
+<p><code>SearchService</code> 返回分组的 <code>SearchItem</code>，而不是没有类型的文本结果。每条记录保留资源类型、API Name 和可选 Label。当前支持的搜索类型包括 Object、Field、Apex Class、Apex Trigger、Visualforce Page / Component、Aura Bundle、Lightning Web Component、Flow、Validation Rule 和自定义 Permission Set。</p>
+<p>不同资源族使用不同的查询路径：</p>
+<ul>
+<li><strong>Object：</strong>通过 Global Describe 获取 SObject 目录，并按 API Name 和 Label 匹配。</li>
+<li><strong>Field：</strong>先通过 Global Describe 找出可查询且可检索的对象，再读取 Object Describe 获取字段。类似 <code>Account.Industry</code> 的限定查询会将范围收敛到指定对象。</li>
+<li><strong>代码与 Metadata 资源：</strong>对支持的资源使用对应的 Tooling API SOQL；Flow 使用其支持的查询端点，并分别查询 API Name 与 Label 后合并结果。</li>
+<li><strong>Permission Set：</strong>当前查询路径按 API Name 搜索自定义 Permission Set。</li>
+</ul>
+<p>因此，Search 并不是对所有 Metadata API 组件进行无差别扫描，而是一组按资源类型选择 Salesforce 端点与查询结构的发现策略。</p>
+<h2>3. 分页是服务契约的一部分</h2>
+<p>SearchService 将搜索会话保存在发起搜索的 WorkContext 中。每种资源类型分别维护 Cursor、已累积结果和 <code>hasMore</code> 状态。首次搜索推进各类型 Cursor 获取第一页；后续 <code>loadMore</code> 只推进指定资源类型。</p>
+<p>这对混合搜索结果非常重要：Object 结果可能已经结束，而 Apex 或 Flow 仍有下一页。因此分页状态按类型维护，而不是使用一个全局页码。同一 Context、搜索代次和资源类型的并发请求会合并处理；旧搜索的迟到响应也不会覆盖新搜索会话。</p>
+<h2>4. Describe 提供结构契约</h2>
+<p><code>DescribeService</code> 提供 Global Describe 和 Object Describe。Global Describe 返回当前 Org 的 SObject 目录，并允许调用方传入过滤条件。Object Describe 返回指定对象的字段 Metadata 与关系信息。服务还提供 permissionable-field 辅助方法，根据 Salesforce 字段的 <code>permissionable</code> 属性筛选字段。</p>
+<p>Global Describe 和 Object Describe 均通过 Storage 抽象进行缓存，缓存以目标 Org 为命名空间。强制刷新时绕过缓存并用最新响应替换旧值。因此，不同 Org 中相同的对象 API Name 并不意味着它们共享同一份 Metadata 快照。</p>
+<h2>5. Search 与 Describe 回答不同的问题</h2>
+<table><thead><tr><th>机制</th><th>回答的问题</th><th>输出</th></tr></thead><tbody>
+<tr><td>Metadata Search</td><td>哪些受支持资源匹配当前查询？</td><td>带类型的分组资源身份及分页状态。</td></tr>
+<tr><td>Global Describe</td><td>当前 Org 中有哪些 SObject？</td><td>Org 级对象目录与能力属性。</td></tr>
+<tr><td>Object Describe</td><td>这个对象由哪些字段和关系构成？</td><td>对象 Metadata、字段属性与关系结构。</td></tr>
+</tbody></table>
+<p>Search 帮助用户定位资源；Describe 提供检查资源、编写查询、解析记录上下文或确定权限分析字段范围所需的结构事实。两者都不能单独解释每项配置的完整运行含义或全部依赖影响。</p>
+<h2>6. 下一层 Intelligence</h2>
+<p>长期方向是将已发现的资源与更丰富的配置上下文及有证据支撑的关系连接起来。这不只是增加搜索结果类型，还需要明确关系语义、来源证据、覆盖范围，并通过真实 Org Metadata 验证。</p>
+<p>当前 Metadata Search 和 Describe 是这条演进路径的实际工作基础。本文描述已实现的发现与检查层，不代表完整 Metadata Intelligence 图谱或全面 Reference Chain 已包含在 Wye 2.0 发布范围内。</p>
+<h2>源码契约</h2><ul><li><code>src/core/capability/search/SearchService.ts</code> — 类型化发现、按类型 Cursor 与 Load More 协调。</li><li><code>src/core/capability/sf/DescribeService.ts</code> — Global Describe、Object Describe 与 Org 级 Metadata 缓存。</li></ul>
+<p><a href="../engineering.html">← 返回工程技术</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Workspace</p></div></footer></body></html>
