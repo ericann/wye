@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A source-grounded walkthrough of Wye Permission Intelligence: captured Salesforce facts, provider resolution, effective permissions, record access evaluation and audit evidence."><link rel="canonical" href="https://ericann.github.io/wye/engineering/permission-intelligence-evidence-chain.html"><link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/engineering/permission-intelligence-evidence-chain.html"><link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/engineering/permission-intelligence-evidence-chain.html"><title>Permission Intelligence: From Source Facts to Audit Evidence — Wye Engineering</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../site.css"></head>
+<body><header class="site-header"><a class="brand" href="../">Wye</a><nav><a href="../features.html">Features</a><a href="../documentation.html">Documentation</a><a href="../engineering.html">Engineering</a><a href="../use-cases.html">Use Cases</a><a href="../changelog.html">Changelog</a><a href="../blog.html">Journal</a></nav><div class="header-actions"><a class="language-switch" href="../zh/engineering/permission-intelligence-evidence-chain.html">中文</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><section class="page-hero"><div class="wrap"><p class="eyebrow">ENGINEERING NOTE 07 / PERMISSION INTELLIGENCE</p><h1>From Source Facts to Audit Evidence.</h1><p>How Wye turns Salesforce permission and sharing facts into provider-level definitions, user-effective permissions, record access evaluations and traceable audit artifacts.</p></div></section><div class="wrap content">
+<p><a href="../engineering.html">← Engineering</a></p>
+<h2>1. One pipeline, distinct semantic stages</h2>
+<p>Permission analysis is not a single SOQL query or a direct rendering of Salesforce setup records. Wye separates retrieval, snapshot construction, permission calculation, graph evidence, record-level evaluation and explanation. Each stage has a defined input and output, so a missing source fact is not silently converted into a negative access conclusion.</p>
+<pre><code>Request + Org identity
+        ↓
+Payload parsing and scope normalization
+        ↓
+Salesforce fact collection
+        ↓
+PermissionModel snapshot
+        ↓
+Provider Permission Definitions
+        ↓
+User Effective Permissions
+        ↓
+Permission Graph + path evidence
+        ↓
+Record Access Evaluation
+        ↓
+Analysis Result + Coverage + Explanation
+        ↓
+Audit Package (same Model + exact Result)</code></pre>
+<h2>2. Capture facts under one Org identity</h2>
+<p>The Permission entry point parses the request, detects its analysis view and scenario, and executes through a Salesforce service bound to the requested <code>apiHost</code>. The model cache identity is the canonical retrieval combination plus that Org host; presentation scenario and view do not create separate source snapshots.</p>
+<p>Collection is broader than the visible input when record access requires parent context. The executor can retrieve Org configuration, Users and Records, Permission Set Assignments, Permission Set Group components, ObjectPermissions, FieldPermissions, Group and GroupMember facts, Roles, OWD, Record Shares and Describe metadata. For Controlled by Parent objects it also resolves relevant parent-record context and relationship metadata.</p>
+<p>Collection failures are stage- and scope-aware. The resulting <code>PermissionModel</code> is a snapshot of source facts, not a calculated permission result. Its relationship coverage records whether the relevant contextual facts were completely retrieved or resolved.</p>
+<h2>3. Resolve Provider identity before calculating access</h2>
+<p>Salesforce permission rows are keyed by PermissionSet records. Wye uses the corresponding PermissionSet ID as the common calculation identity for Profile, direct Permission Set and Permission Set Group assignments. The Profile or PSG's original Salesforce identity and display metadata are retained separately in the Model's provider domain.</p>
+<p>A PSG assignment points to its group-level PermissionSet shadow ID. Its component Permission Sets are related through <code>PermissionSetGroupComponent</code>. The component IDs are not independently assigned to the user merely because they belong to the group. A component that is also directly assigned remains a separate direct assignment.</p>
+<p>Muting is identified from the Salesforce Muting Permission Set ID prefix <code>0QM</code>. It is not treated as an ordinary granting Provider; it participates in the group's calculation as a subtractive source.</p>
+<h2>4. Calculate Provider Permission Definitions</h2>
+<p><code>PermissionDefService.calculate(model)</code> produces two related structures: Provider scope and Object-rooted permission definitions. Every Object contains Provider-specific Object permission facts and, when requested, Field permission facts nested beneath that Object.</p>
+<h3>Object permission dimensions</h3>
+<p>Object definitions preserve the source permission bits: <code>Read</code>, <code>Create</code>, <code>Edit</code>, <code>Delete</code>, <code>ViewAll</code>, <code>ModifyAll</code> and <code>ViewAllFields</code>. Missing rows for a known Provider are represented as false-valued facts in the requested scope; they are not confused with a missing Provider identity.</p>
+<h3>Field permission dimensions</h3>
+<p>Field definitions are computed independently for each Provider and requested field:</p>
+<ul><li>An explicit FieldPermissions row supplies that Provider's field Read / Edit facts.</li><li>Field Edit also implies field Read in the calculated field result.</li><li>Object Read or Edit does not automatically flow into ordinary field permissions.</li><li><code>ViewAllFields</code> supplies field Read, but does not itself supply field Edit.</li><li>For a compound child field, the parent field's explicit permission can supply the child's basis when no child-specific row exists.</li></ul>
+<p>Fields outside the permissionable request scope are not emitted as negative field results. The requested scope and Describe metadata determine which field facts are calculated.</p>
+<h3>PSG merge and muting order</h3>
+<p>For a PSG, Wye first calculates each component Provider's Object and Field definitions. It then OR-merges granting components and applies the Muting component to the merged result. A muted bit is cleared only when the Muting source explicitly carries that bit. The group-level result is written under the PSG's own Provider identity.</p>
+<pre><code>Component definitions
+    ├── Granting components ── OR merge ──┐
+    └── Muting component ──────────────── AND NOT
+                                          ↓
+                               PSG effective definition</code></pre>
+<p>This order matters for Field permissions: component-level inheritance is resolved before the PSG result is assembled. The group result is not calculated by applying an Object-level permission wholesale to every Field.</p>
+<h2>5. Derive User Effective Permissions from actual assignments</h2>
+<p>Provider definitions answer: “What does this Provider contribute?” Effective permissions answer a different question: “What does this User receive from the Providers actually assigned to them?” The executor reads the User's <code>PermissionSetAssignment</code> Provider IDs and merges only those definitions.</p>
+<p>This is why a PSG's component Permission Sets are not independently added to the user's effective permission merge. The user's assignment selects the PSG aggregate; component membership has already been resolved inside that aggregate. The same calculated Provider definitions can be reused for multiple Users in the same Model snapshot.</p>
+<h2>6. Build relationship evidence, but do not confuse it with access calculation</h2>
+<p><code>PermissionGraphBuilder</code> builds a graph from the Model and analyzed Provider facts. Its edges represent distinct relationships, including User-to-Role, Role-to-parent-Role, User-to-assigned-Provider, PSG-to-component, member-to-Group, Provider-to-Object permission and Object-to-OWD policy.</p>
+<p><code>PermissionGraphTracer</code> traces paths from a User to requested Object, Field and Record targets. The current executor applies explicit depth and path-count limits, and records whether the trace was truncated. A trace is relationship evidence; it is not, by itself, the final Record access decision.</p>
+<h2>7. Evaluate Record access as two required dimensions</h2>
+<p><code>RecordAccessEvaluator</code> evaluates each requested Record × User pair. It combines the User's Object-level CRUD / View All / Modify All capabilities with record-level paths. A record-level grant cannot bypass the required Object permission, and Object permission alone does not establish access to a privately shared record.</p>
+<table><thead><tr><th>Evidence family</th><th>How it contributes</th></tr></thead><tbody>
+<tr><td>Owner</td><td>Record ownership is an independent record-level path; owner and eligible queue / public-group membership are resolved from the captured context.</td></tr>
+<tr><td>Role hierarchy</td><td>Owner-role ancestry can provide a record path where hierarchy access applies.</td></tr>
+<tr><td>Group and Share</td><td>Direct, nested-group and applicable role-targeted share recipients are resolved against collected membership and role facts.</td></tr>
+<tr><td>OWD</td><td>The applicable internal or external sharing model supplies the baseline record-level path for the evaluated User.</td></tr>
+<tr><td>Controlled by Parent</td><td>Relevant parent records are recursively evaluated; child access depends on the relationship type and its write inheritance semantics.</td></tr>
+</tbody></table>
+<p>These paths are evaluated with the collected context, not by assuming that an absent path means “No Access”. For example, an unresolved owner, missing Group membership, incomplete Share retrieval, unknown OWD model or missing parent context can make the pair incomplete or unsupported.</p>
+<h3>Controlled by Parent is relationship-aware</h3>
+<p>For Master-Detail relationships, the evaluator applies the collected <code>writeRequiresMasterRead</code> behavior when deriving child write eligibility. Standard Lookup relationships configured as Controlled by Parent are treated separately: the corresponding parent Read, Edit and Delete actions are mirrored independently. Parent paths retain their source identity and are annotated with eligibility and blocking reasons for the child context.</p>
+<h2>8. Evaluation status and access result are separate dimensions</h2>
+<p>The evaluator distinguishes calculation status from the access bits produced by that calculation:</p>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>EVALUATED</code></td><td>The requested pair was evaluated with the required supported context. The effective access bits may be all false.</td></tr>
+<tr><td><code>INCOMPLETE</code></td><td>Required source facts or identity / relationship context are missing or incomplete.</td></tr>
+<tr><td><code>UNSUPPORTED</code></td><td>The requested behavior or model is outside the evaluator's supported calculation rules.</td></tr>
+<tr><td><code>NOT_EVALUATED</code></td><td>The pair could not enter normal evaluation, for example because the Record graph context is missing.</td></tr>
+<tr><td><code>NOT_FOUND</code></td><td>The requested Record was not found in the active Org.</td></tr>
+</tbody></table>
+<p><strong>No Access is an access result, not an evaluation status.</strong> When all required coverage is complete and the evaluator concludes that no Read, Edit or Delete path exists, the pair remains <code>EVALUATED</code>; its effective access bits are false and the result may carry explanatory reasons such as <code>NO_OBJECT_LEVEL_ACCESS</code> or <code>NO_RECORD_LEVEL_ACCESS</code>.</p>
+<p>The result summary counts evaluated pairs and evaluated No Access pairs separately from incomplete, unsupported, not-evaluated and not-found pairs. This prevents a conclusive negative answer from being mixed with a calculation that lacked enough evidence.</p>
+<h2>9. Analysis Result and Audit Package preserve provenance</h2>
+<p>The Analysis Result is an independently owned semantic output. It carries a result ID, scenario, Org host, source Model key, calculated definitions, effective permissions, record evaluations, graph evidence, requested and evaluated scope, population summary and coverage information. UI projections consume this result; they should not reimplement permission calculations.</p>
+<p>The Audit Package builder receives the exact Model instance used by the execution and the matching Analysis Result. It validates that the result belongs to that Model key and Org, preserves the retrieval combination and captured Model data, and includes display identities and coverage. CSV and PDF exports consume the same audit artifact; export formatting does not recalculate access.</p>
+<h2>10. What this architecture establishes</h2>
+<ul><li>Provider-level permission facts remain distinguishable from User-effective permissions.</li><li>PSG aggregation and Muting have an explicit, testable order.</li><li>Record access combines Object CRUD with record-level evidence rather than treating either as sufficient alone.</li><li>Missing evidence is represented as incomplete or unsupported instead of being silently converted into No Access.</li><li>Analysis output and audit export retain the source Model identity and provenance.</li></ul>
+<p>This is the technical basis of Wye Permission Intelligence: a staged calculation and evidence model that makes the reasoning behind an access result inspectable. It does not claim that every Salesforce authorization mechanism is reconstructed. The public release acceptance summary distinguishes executed evidence from blocked and unverified cases.</p>
+<h2>Implementation contracts</h2><ul><li><code>PermissionModelBuilder.ts</code> / <code>PermissionModelService.ts</code> — snapshot construction and Org-scoped retrieval identity.</li><li><code>PermissionDefService.ts</code> / <code>PermissionOperator.ts</code> — Provider definitions, PSG merge and Muting.</li><li><code>PermissionGraphBuilder.ts</code> / <code>PermissionGraphTracer.ts</code> — relationship graph and path evidence.</li><li><code>RecordAccessEvaluator.ts</code> / <code>RecordAccessEvidence.ts</code> — Record × User evaluation and evidence integration.</li><li><code>PermissionAnalysisResult.ts</code> / <code>PermissionAuditCoverage.ts</code> / <code>PermissionAuditPackage.ts</code> — result semantics, coverage and audit artifact.</li></ul>
+<p><a href="../acceptance-summary.html">Read the Wye 2.0 release acceptance summary →</a></p><p><a href="../engineering.html">← Back to Engineering</a></p></div></main><footer class="site-footer"><div class="wrap"><p>Wye · Salesforce Workspace</p></div></footer></body></html>
