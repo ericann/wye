@@ -1,29 +1,51 @@
-# Wye — Salesforce Runtime Workspace
+# Wye — Salesforce Workspace for Org Intelligence
 
 **English | 中文**
 
-Wye is a **Salesforce Runtime Workspace** for Salesforce administrators and independent consultants. It brings multi-Org operations and Permission Analysis into one professional working environment.
+Wye is a Salesforce workspace built around a clear principle: understand the Org context before acting on it. It helps Salesforce professionals connect multi-Org work with deeper understanding of metadata, permissions and operational context.
 
-Wye 是面向 Salesforce 管理员与独立顾问的 **Salesforce Runtime Workspace**，将多 Org 操作与权限分析整合到统一的专业工作环境中。
+Wye 是以 Org 上下文为核心的 Salesforce 工作空间。它将多 Org 工作与对 Metadata、Permission 和实际运行上下文的深入理解连接起来，帮助 Salesforce 专业人员更好地理解、使用和治理 Org。
 
-## Product model | 产品定位
+## Product vision | 产品愿景
 
-- **Multi-Org Runtime** — the execution foundation. Keep sessions and operations bound to the intended Salesforce Org.
-- **Workspace** — the unified operating environment for supported SOQL, REST, bulk data and developer workflows.
-- **Permission Analysis** — the primary domain capability for investigating User Access, User Compare, Resource Exposure and Record Exposure, with explicit coverage boundaries.
+Wye's long-term goal is to enable the effective and sustainable governance and use of Salesforce data through a deeper understanding of Org metadata, permissions and operational context—so data can effectively support enterprise objectives and business processes.
 
-- **Multi-Org Runtime** — 运行基础。确保 Session 与操作绑定到正确的 Salesforce Org。
-- **Workspace** — 统一工作环境，承载当前版本支持的 SOQL、REST、批量数据与开发工作流。
-- **Permission Analysis** — 核心领域能力，用于分析用户访问、用户比较、资源暴露与记录暴露，并明确分析覆盖边界。
+Wye 的长期目标是以 Salesforce Metadata 和 Permission 为基础，深入理解 Org 中的数据结构、访问关系及其使用上下文，推动数据得到合理、持续的治理与有效使用，使数据高效服务于企业业务目标和业务流程。
 
-Reference / Resource Relationship analysis remains a future direction and is **not part of the Wye 2.0 launch scope**. It must not be presented as a delivered 2.0 capability.
+## Strategic capability model | 战略能力模型
 
-Reference / Resource Relationship 分析仍属于未来规划，**不属于 Wye 2.0 发布范围**，不得作为 2.0 已交付能力宣传。
+Wye is organized around one foundation and two intelligence pillars. They are connected, but they are not at the same maturity stage.
+
+Wye 由一个工作基础和两个智能能力支柱构成。三者相互连接，但成熟度并不相同。
+
+- **Multi-Org Workspace — Foundation | 多 Org 工作空间（基础）**  
+  Establish a unified working environment across Development, UAT, Production, Sandbox and client Orgs. Keep Org identity and execution context explicit.  
+  在 Development、UAT、Production、Sandbox 和客户 Org 之间建立统一工作环境，保持 Org 身份和执行上下文明确。
+
+- **Permission Intelligence — Current milestone | 权限智能（当前重要成果）**  
+  Explain effective access by connecting permission providers, PSG composition and Muting, Object Permissions, Field-Level Security and supported record-access evidence. Four perspectives: User Access, User Compare, Resource Exposure and Record Exposure.  
+  连接权限来源、PSG 组件与 Muting、对象权限、字段级安全及当前支持的记录访问证据，解释有效访问。包含 User Access、User Compare、Resource Exposure 和 Record Exposure 四个分析视角。
+
+- **Metadata Intelligence — Continuing evolution | Metadata 智能（持续深化）**  
+  Progress from resource discovery and Describe-based structural inspection toward a richer understanding of Org metadata, configuration and evidence-backed relationships.  
+  从资源发现和基于 Describe 的结构检查出发，逐步深化对 Org Metadata、配置及有证据支撑的资源关系的理解。
+
+Workspace also hosts supported Salesforce operations such as SOQL, REST and Bulk workflows. These are operational capabilities within the foundation—not substitutes for the two intelligence pillars.
+
+Workspace 同时承载 SOQL、REST 和 Bulk 等受支持的 Salesforce 操作。这些是工作基础中的操作能力，不应与两个 Intelligence 支柱混为一谈。
+
+## Product philosophy | 产品原则
+
+- **Context before Action** — make the target Org and working context explicit. | 理解上下文，再采取行动。
+- **Facts before Conclusions** — derive conclusions from retrieved facts and traceable evidence. | 基于事实与证据形成结论。
+- **Intelligence over Isolated Tools** — connect capabilities into coherent understanding. | 通过能力组合形成理解，而非孤立工具堆叠。
+- **Governance through Understanding** — support sustainable governance through deeper Org understanding. | 通过深入理解 Org，支持合理、持续的数据治理。
 
 ## Explore Wye | 了解 Wye
 
 - [Official website — English](https://ericann.github.io/wye/)
 - [官方网站 — 中文](https://ericann.github.io/wye/zh/)
+- [Product vision and strategy](https://ericann.github.io/wye/product-vision.html)
 - [Features and capabilities](https://ericann.github.io/wye/features.html)
 - [Documentation](https://ericann.github.io/wye/documentation.html)
 - [Use cases](https://ericann.github.io/wye/use-cases.html)
@@ -31,18 +53,11 @@ Reference / Resource Relationship 分析仍属于未来规划，**不属于 Wye 
 - [Product roadmap](./ROADMAP.md)
 - [Privacy Policy](./Privacy%20Policy.md)
 
-## Product principles | 产品原则
+## Product status | 产品状态
 
-- **Context before action** — make the target Org and analysis context explicit.
-- **Analysis over isolated utilities** — organize capabilities around understanding and operating an Org.
-- **Evidence-aware explanations** — distinguish observed results, supported conclusions, incomplete collection and unsupported scope.
-- **Core independent of UI** — keep domain capabilities separate from presentation.
+The strategic model describes the enduring direction. Release documentation distinguishes delivered functionality, capability maturity and executed validation. The website describes the documented Wye 2.0 product baseline; the Chrome Web Store listing remains the source for the version currently distributed to users.
 
-## Project status | 项目状态
-
-Wye 2.0 is the current product baseline documented in this repository. The website describes the 2.0 product scope; the Chrome Web Store listing remains the source for the version currently distributed to users. Shipped behavior, validation status and known limitations are distinguished in the Changelog and Documentation.
-
-Wye 2.0 是本仓库当前对外说明的产品基线。官网描述 2.0 产品范围；用户实际获取的发布版本以 Chrome 应用商店页面为准。Changelog 与 Documentation 分别说明已交付能力、验证状态和已知限制。
+战略模型描述长期方向。版本文档分别说明实际交付能力、能力成熟度和已执行的验证。官网描述文档化的 Wye 2.0 产品基线；用户实际获取的版本以 Chrome Web Store 页面为准。
 
 ## Privacy and support | 隐私与反馈
 
