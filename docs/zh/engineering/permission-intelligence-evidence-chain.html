@@ -80,7 +80,16 @@ Audit Package（同一 Model + 精确 Result）</code></pre>
 <h2>9. Analysis Result 与 Audit Package 保留来源关系</h2>
 <p>Analysis Result 是独立拥有的语义输出，包含 Result ID、Scenario、Org Host、源 Model Key、计算后的 Definition、Effective Permissions、Record Evaluation、Graph Evidence、请求与实际评估范围、用户群体摘要和 Coverage 信息。UI Projection 消费这个结果，不应重新实现权限计算。</p>
 <p>Audit Package Builder 接收执行时使用的确切 Model 实例及匹配的 Analysis Result。它会验证 Result 所属的 Model Key 与 Org，保留检索组合和 Model 快照数据，并包含展示身份及 Coverage。CSV 与 PDF 导出消费同一个审计工件；导出格式化不重新计算访问权限。</p>
-<h2>10. 这套架构建立了什么</h2>
+<h2>10. 可执行测试契约</h2>
+<p>当前开发分支包含针对上述关键边界的专项测试。以下是测试套件明确编码的行为示例，不代表所有 Salesforce 配置或所有 Release 验收用例都已通过：</p>
+<ul>
+<li><strong>Provider Definition：</strong>测试覆盖 Object Read/Edit 不隐式继承到 Field、ViewAllFields 仅提供 Read、Compound Parent FLS、子字段显式权限覆盖、false 权限事实保留、Profile Provider、0QM Muting 和按指定 Provider 合并。</li>
+<li><strong>Record Evaluation：</strong>测试覆盖完整证据下的 EVALUATED + No Access、User / Owner 身份无法解析、Share Coverage 缺失、Unsupported OWD、正向 Share 路径、Role Hierarchy、Group / Queue 成员关系、Object CRUD 依赖、Delete 语义及 Controlled by Parent 继承。</li>
+<li><strong>集成链路：</strong>测试验证 Collection → Model → Definition → Result 的完整流程、快照复用、Org 身份、Scenario 输入数量约束，以及审计组装使用的确切 Model。</li>
+<li><strong>审计工件：</strong>测试验证 Model / Result 身份匹配、脱离运行时 Model 的可序列化输出、Coverage 投影及 Partial / Failed Package 语义。</li>
+</ul>
+<p>本文审查的实现与测试基线为开发分支提交 <code>f2cc742d2fd7df6ac061a1de7028ca2afd7cc093</code>。单元与集成测试定义了可执行的行为契约；独立的公开 Release Acceptance Summary 则记录实际执行过的历史测试和真实 Org 检查。</p>
+<h2>11. 这套架构建立了什么</h2>
 <ul><li>Provider 权限事实与 User Effective Permission 保持可区分。</li><li>PSG 聚合与 Muting 有明确且可测试的执行顺序。</li><li>Record Access 将 Object CRUD 与记录级证据结合，而不是将任何一方单独视为充分条件。</li><li>缺失证据以 Incomplete 或 Unsupported 表达，不会被静默转成 No Access。</li><li>Analysis Result 和 Audit Export 保留源 Model 身份与数据来源。</li></ul>
 <p>这就是 Wye Permission Intelligence 的技术基础：一套分阶段的计算与证据模型，让访问结果背后的推理过程可以被检查。它并不宣称重建 Salesforce 的所有授权机制。公开的 Release Acceptance Summary 会区分已执行证据、受阻项目和未验证项目。</p>
 <h2>实现契约</h2><ul><li><code>PermissionModelBuilder.ts</code> / <code>PermissionModelService.ts</code> — 快照构建与 Org 级检索身份。</li><li><code>PermissionDefService.ts</code> / <code>PermissionOperator.ts</code> — Provider Definition、PSG Merge 与 Muting。</li><li><code>PermissionGraphBuilder.ts</code> / <code>PermissionGraphTracer.ts</code> — 关系 Graph 与路径证据。</li><li><code>RecordAccessEvaluator.ts</code> / <code>RecordAccessEvidence.ts</code> — Record × User 评估与证据整合。</li><li><code>PermissionAnalysisResult.ts</code> / <code>PermissionAuditCoverage.ts</code> / <code>PermissionAuditPackage.ts</code> — 结果语义、Coverage 与审计工件。</li></ul>
