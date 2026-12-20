@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Why Salesforce work across multiple orgs requires preserved environment context, in-place metadata visibility, and evidence-based record access analysis.">
+<meta name="theme-color" content="#101b22">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Wye">
+<meta property="og:title" content="Why Can’t a User Access a Record Even When They Have Read Permission?">
+<meta property="og:description" content="A practical look at multi-org context, metadata friction, and the difference between object permission and effective record access.">
+<link rel="canonical" href="https://ericann.github.io/wye/journal/why-read-permission-is-not-enough.html">
+<link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/journal/why-read-permission-is-not-enough.html">
+<link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/journal/why-read-permission-is-not-enough.html">
+<link rel="alternate" hreflang="x-default" href="https://ericann.github.io/wye/journal/why-read-permission-is-not-enough.html">
+<title>Why Can’t a User Access a Record Even When They Have Read Permission? — Wye</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../site.css">
+<style>
+.article-wrap{max-width:860px;margin:0 auto;padding:52px 24px 88px}.article-wrap h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.12;letter-spacing:-.035em;margin:.5rem 0 1.2rem}.article-wrap h2{margin:2.8rem 0 .8rem;font-size:1.65rem;letter-spacing:-.02em}.article-wrap h3{margin:1.8rem 0 .5rem}.article-wrap p,.article-wrap li{font-size:1.04rem;line-height:1.85;color:#35434a}.article-wrap .dek{font-size:1.2rem;color:#52636b;line-height:1.7}.article-wrap .byline{font-size:.88rem;color:#78868c}.article-wrap figure{margin:2rem 0;padding:0}.article-wrap figcaption{font-size:.9rem;color:#64747b;margin-top:.65rem;line-height:1.6}.evidence-placeholder{border:1px dashed #9aaeb5;background:#f3f7f8;border-radius:12px;min-height:145px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;color:#52636b}.evidence-placeholder strong{font-size:.9rem;letter-spacing:.08em;color:#31515e}.evidence-placeholder span{font-size:.86rem;margin-top:.45rem}.article-callout{border-left:3px solid #477f91;padding:14px 20px;margin:1.7rem 0;background:#f4f8f9;color:#35434a}.article-wrap ul{padding-left:1.4rem}.article-wrap a{color:#286b83}.article-nav{display:flex;justify-content:space-between;gap:20px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #dce4e7}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="../">Wye</a><nav aria-label="Main navigation"><a href="../features.html">Features</a><a href="../documentation.html">Documentation</a><a href="../engineering.html">Engineering</a><a href="../use-cases.html">Use Cases</a><a href="../changelog.html">Changelog</a><a href="../blog.html">Journal</a></nav><div class="header-actions"><a class="language-switch" href="../zh/journal/why-read-permission-is-not-enough.html" lang="zh-CN">中文</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><article class="article-wrap">
+<p class="meta">BEYOND IMPLEMENTATION · SALESFORCE PRACTICE</p>
+<h1>Why Can’t a User Access a Record Even When They Have Read Permission?</h1>
+<p class="dek">The answer is rarely found in one setting. In real Salesforce delivery work, understanding access depends on knowing which org you are in, how its metadata fits together, and what evidence actually grants access to the record.</p>
+<p class="byline">Wye Journal · English edition · <a href="https://www.linkedin.com/pulse/why-cant-user-access-record-even-when-have-read-permission-yek4e/">Originally published on LinkedIn</a></p>
+
+<h2>The work does not happen in just one Salesforce org</h2>
+<p>A mature Salesforce project rarely has a single environment. A delivery team may move through DEV, INT, STAGE, UAT and PROD, while several sandboxes exist for parallel development, integration testing, defect reproduction or release preparation.</p>
+<p>On paper, the path is straightforward: make a change in DEV, validate it in INT, continue testing in STAGE and UAT, then deploy to Production. In practice, each environment can contain a different point-in-time version of metadata, data and configuration. A defect found in UAT may require tracing a change back through earlier environments. A rollback is not simply “go back one step”; it means recovering the context of what was deployed, where it was deployed, and which configuration was present at that moment.</p>
+<p>When people move between many orgs, the working context is easy to lose. Which sandbox is open? Is this the integration org or the UAT copy? Was the field added in this environment, or only in another one? A browser tab can tell you that Salesforce is open, but it does not always help you keep the project’s environment map in your head.</p>
+<figure><div class="evidence-placeholder"><strong>SCREENSHOT SS1 · MULTI-ORG WORKSPACE</strong><span>Place the Wye Workspace view showing the connected orgs, their aliases/groups, and the currently active org.</span></div><figcaption>SS1. Multi-Org Workspace: the active org remains visible alongside the other environments, making the working context explicit.</figcaption></figure>
+<p>This is not only a convenience issue. When the environment is unclear, the risk of inspecting or changing the wrong org increases. Keeping the active org visible, with recognizable aliases and grouping, gives the operator a reliable point of reference while moving through the delivery lifecycle.</p>
+
+<h2>Small metadata questions create surprisingly large interruptions</h2>
+<p>Consider a much smaller task: you are reviewing a record, a Flow, or an object configuration and only need to confirm a field’s API Name. The information exists, but finding it may mean leaving the current page, opening Setup or Object Manager, navigating to the field definition, and then returning to the work you were doing.</p>
+<p>That interruption is repeated throughout implementation and support. The challenge is not that Salesforce lacks metadata. It is that the metadata needed to understand the current item is often separated from the place where the question arises.</p>
+<figure><div class="evidence-placeholder"><strong>SCREENSHOT SS2 · SHOW API</strong><span>Place the Wye interface showing a field’s API Name exposed in context.</span></div><figcaption>SS2. Show API: surface the field API Name where the user is already working, without turning a quick check into a separate navigation task.</figcaption></figure>
+<p>Making metadata easier to inspect helps reduce context switching. It also makes it easier to communicate precisely: teams can discuss the actual API name rather than relying on a translated label or a similar-looking field name.</p>
+
+<h2>Object Read does not mean access to every record</h2>
+<p>Now consider a familiar support question: a user has Read permission on an object, but still cannot open a particular record. It is tempting to keep looking at the Profile or Permission Set, because that is where the visible Read permission appears. But object-level permission and record-level access answer different questions.</p>
+<p>Profiles, Permission Sets and Permission Set Groups contribute object and field permissions. They determine whether a user can work with an object and which fields are available. Record visibility is evaluated separately through the org’s sharing model and the access paths that apply to the particular record. Depending on the configuration, those paths can involve organization-wide defaults, record ownership, role hierarchy, sharing entries and other supported sharing mechanisms.</p>
+<p>So the right question is not only “Does this user have Read on the object?” It is also “What grants this user access to this record?” If there is no applicable record-level grant, object Read alone does not make a privately shared record visible.</p>
+<figure><div class="evidence-placeholder"><strong>SCREENSHOT SS3 · RECORD EXPOSURE</strong><span>Place the Record Exposure result showing the user-by-record access matrix.</span></div><figcaption>SS3. Record Exposure: compare users against selected records and inspect the resulting access rather than assuming object permission implies record visibility.</figcaption></figure>
+
+<h2>From a permission setting to an explainable access result</h2>
+<p>Wye’s Permission Intelligence is designed around that distinction. Rather than treating a permission checkbox as the final answer, it brings together the relevant user permissions and record-level evidence for an analysis. The goal is to show the effective result and make the supporting access paths inspectable.</p>
+<p>A concrete example makes the difference clearer. In the test org, the record <strong>Project Alpha</strong> is evaluated for two users:</p>
+<ul>
+<li><strong>Lab_A_Manager</strong> — effective record access is <strong>Read · Edit</strong>.</li>
+<li><strong>Lab_A_Rep_A</strong> — the result is <strong>No Access</strong>, even though the user has object-level Read through the Profile and a Permission Set.</li>
+</ul>
+<p>The explanation is in the record-level evidence. The manager has a qualifying access path through record ownership and a manual share. A Delete candidate associated with the ownership path is not effective because the required object-level Delete permission is absent (<code>OBJECT_DELETE_REQUIRED</code>). The manual-share path supports Read and Edit when its prerequisites are met.</p>
+<p>For Lab_A_Rep_A, the object-level Read permission is present, but the evaluated evidence contains no positive record-level grant path for Project Alpha. The distinction is important: the result is not a vague “permission problem”. It identifies which layer is satisfied, which layer is not, and why the final record result differs between the two users.</p>
+<figure><div class="evidence-placeholder"><strong>SCREENSHOT SS4 · PERMISSION FACTS LIST</strong><span>Place the Project Alpha result with Lab_A_Manager and Lab_A_Rep_A side by side, including their effective access and evidence paths.</span></div><figcaption>SS4. Project Alpha: comparing effective record access and access paths for Lab_A_Manager and Lab_A_Rep_A.</figcaption></figure>
+<p>This is the difference between displaying configuration and explaining its outcome. An effective access result should be traceable to evidence, and unsupported or unavailable evidence should not be silently turned into a definitive conclusion.</p>
+
+<h2>The workspace is part of the reasoning process</h2>
+<p>These problems are connected. Permission analysis is meaningful only when the operator knows which org is being analyzed. Metadata inspection is useful when it stays close to the object or field under review. And when a result needs investigation, the user needs to understand both the effective outcome and the evidence behind it.</p>
+<p>Wye brings these activities into one workspace: manage multiple Salesforce orgs with recognizable aliases and groups; keep the active org visible while working; inspect field API Names in context; and analyze object, field and record access with evidence-based results. The workspace context is not decoration around the tools. It helps the operator maintain a clear answer to a basic question throughout the work: <em>which environment am I acting on right now?</em></p>
+<figure><div class="evidence-placeholder"><strong>SCREENSHOT SS5 · WORKSPACE PERMISSION ENTRY</strong><span>Place the initial Permission view opened from Wye Workspace, with the active org context visible.</span></div><figcaption>SS5. Wye Workspace: Permission Intelligence initial view with the active org context. This shows the analysis entry point and current environment, not a claim about automatic history restoration.</figcaption></figure>
+
+<h2>Beyond implementation: a metadata-driven understanding of Salesforce</h2>
+<p>The longer-term direction is broader than a collection of utilities. Salesforce behavior emerges from metadata and the relationships between metadata: objects, fields, permissions, sharing configuration, automation and the org in which they are deployed. Looking at any one item in isolation can hide the reason a system behaves as it does.</p>
+<p>A metadata-driven workspace should help people move from finding a setting to understanding its relationships, from seeing a permission to evaluating its effect, and from switching between orgs to comparing the context in which a change exists. That is a direction to build toward, not a claim that every metadata relationship is already resolved today.</p>
+<p>Implementation will always involve details: a field API Name, a permission assignment, a sharing entry, a deployment difference. The opportunity is to make those details understandable in context—so that teams spend less time reconstructing where they are and more time making sound technical decisions.</p>
+<div class="article-callout"><strong>Wye</strong> is a Salesforce workspace for multi-org operations and metadata-aware analysis. Explore the <a href="../features.html">product features</a> and the <a href="../engineering.html">engineering notes</a>.</div>
+<div class="article-nav"><a href="../blog.html">← Back to Journal</a><a href="../zh/journal/why-read-permission-is-not-enough.html" lang="zh-CN">阅读中文版 →</a></div>
+</article></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="../">Wye</a><span>Salesforce Workspace</span><div><a href="../privacy.html">Privacy</a><a href="https://github.com/ericann/WYE">GitHub</a></div></div><div class="wrap copyright">© 2026 Wye. Built for Salesforce professionals.</div></footer>
+</body></html>
