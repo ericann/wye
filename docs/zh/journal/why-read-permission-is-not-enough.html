@@ -7,6 +7,7 @@
 <meta property="og:type" content="article"><meta property="og:site_name" content="Wye">
 <meta property="og:title" content="为什么用户明明拥有 Read 权限，却仍然无法访问一条 Record？">
 <meta property="og:description" content="多 Org 环境中的上下文、Metadata 可见性，以及基于证据的记录访问分析。">
+<meta property="og:image" content="https://ericann.github.io/wye/assets/journal/why-read-03-permission-facts.jpg">
 <link rel="canonical" href="https://ericann.github.io/wye/zh/journal/why-read-permission-is-not-enough.html">
 <link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/journal/why-read-permission-is-not-enough.html">
 <link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/journal/why-read-permission-is-not-enough.html">
@@ -16,6 +17,22 @@
 <style>
 .article-wrap{max-width:860px;margin:0 auto;padding:52px 24px 88px}.article-wrap h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.18;letter-spacing:-.035em;margin:.5rem 0 1.2rem}.article-wrap h2{margin:2.8rem 0 .8rem;font-size:1.65rem;letter-spacing:-.02em}.article-wrap h3{margin:1.8rem 0 .5rem}.article-wrap p,.article-wrap li{font-size:1.04rem;line-height:1.95;color:#35434a}.article-wrap .dek{font-size:1.2rem;color:#52636b;line-height:1.8}.article-wrap .byline{font-size:.88rem;color:#78868c}.article-wrap figure{margin:2rem 0;padding:0}.article-wrap figure img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border:1px solid #dce4e7;border-radius:10px;background:#fff}.article-wrap figcaption{font-size:.9rem;color:#64747b;margin-top:.65rem;line-height:1.7}.article-callout{border-left:3px solid #477f91;padding:14px 20px;margin:1.7rem 0;background:#f4f8f9;color:#35434a}.article-wrap ul{padding-left:1.4rem}.article-wrap a{color:#286b83}.article-nav{display:flex;justify-content:space-between;gap:20px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #dce4e7}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "为什么用户明明拥有 Read 权限，却仍然无法访问一条 Record？",
+  "description": "从多 Org 工作上下文、Metadata 查询摩擦，到对象权限与记录访问的区别，理解 Salesforce 工作中真正需要的证据链。",
+  "inLanguage": "zh-CN",
+  "author": {"@type": "Person", "name": "安富", "url": "https://cn.linkedin.com/in/eric-anfu"},
+  "publisher": {"@type": "Organization", "name": "Wye", "url": "https://ericann.github.io/wye/"},
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "image": "https://ericann.github.io/wye/assets/journal/why-read-03-permission-facts.jpg",
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ericann.github.io/wye/zh/journal/why-read-permission-is-not-enough.html"},
+  "isPartOf": {"@type": "Blog", "name": "Wye 文章", "url": "https://ericann.github.io/wye/zh/blog.html"}
+}
+</script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="../">Wye</a><nav aria-label="主导航"><a href="../features.html">功能</a><a href="../documentation.html">使用文档</a><a href="../engineering.html">工程技术</a><a href="../use-cases.html">应用场景</a><a href="../changelog.html">更新日志</a><a href="../blog.html">文章</a></nav><div class="header-actions"><a class="language-switch" href="../../journal/why-read-permission-is-not-enough.html" lang="en">EN</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>

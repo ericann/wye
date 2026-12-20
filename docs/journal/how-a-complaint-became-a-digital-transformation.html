@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A missing laptop looked like a dispute over responsibility. The more useful question was why the organization could not reconstruct where an asset had been.">
+<meta name="theme-color" content="#101b22">
+<meta name="author" content="安富 (Eric An)">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Wye">
+<meta property="og:title" content="How a Complaint Became an Enterprise Digital Transformation Project">
+<meta property="og:description" content="From a missing laptop to an asset management initiative that secured organizational support.">
+<link rel="canonical" href="https://ericann.github.io/wye/journal/how-a-complaint-became-a-digital-transformation.html">
+<link rel="alternate" hreflang="en" href="https://ericann.github.io/wye/journal/how-a-complaint-became-a-digital-transformation.html">
+<link rel="alternate" hreflang="zh-CN" href="https://ericann.github.io/wye/zh/journal/how-a-complaint-became-a-digital-transformation.html">
+<link rel="alternate" hreflang="x-default" href="https://ericann.github.io/wye/journal/how-a-complaint-became-a-digital-transformation.html">
+<title>How a Complaint Became an Enterprise Digital Transformation Project — Wye</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../site.css">
+<style>
+.article-wrap{max-width:860px;margin:0 auto;padding:52px 24px 88px}.article-wrap h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.12;letter-spacing:-.035em;margin:.5rem 0 1.2rem}.article-wrap h2{margin:2.8rem 0 .8rem;font-size:1.65rem;letter-spacing:-.02em}.article-wrap h3{margin:1.8rem 0 .5rem}.article-wrap p,.article-wrap li{font-size:1.04rem;line-height:1.85;color:#35434a}.article-wrap .dek{font-size:1.2rem;color:#52636b;line-height:1.7}.article-wrap .byline{font-size:.88rem;color:#78868c}.article-wrap figure{margin:2rem 0;padding:0}.article-wrap figure img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border:1px solid #dce4e7;border-radius:10px;background:#fff}.article-wrap figcaption{font-size:.9rem;color:#64747b;margin-top:.65rem;line-height:1.6}.article-callout{border-left:3px solid #477f91;padding:14px 20px;margin:1.7rem 0;background:#f4f8f9;color:#35434a}.article-wrap ul,.article-wrap ol{padding-left:1.4rem}.article-wrap a{color:#286b83}.article-nav{display:flex;justify-content:space-between;gap:20px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #dce4e7}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How a Complaint Became an Enterprise Digital Transformation Project",
+  "description": "From a missing laptop to an asset management initiative that secured organizational support.",
+  "inLanguage": "en",
+  "author": {"@type": "Person", "name": "安富", "alternateName": "Eric An", "url": "https://cn.linkedin.com/in/eric-anfu"},
+  "publisher": {"@type": "Organization", "name": "Wye", "url": "https://ericann.github.io/wye/"},
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-20",
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ericann.github.io/wye/journal/how-a-complaint-became-a-digital-transformation.html"},
+  "isPartOf": {"@type": "Blog", "name": "Wye Journal", "url": "https://ericann.github.io/wye/blog.html"}
+}
+</script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="../">Wye</a><nav aria-label="Main navigation"><a href="../features.html">Features</a><a href="../documentation.html">Documentation</a><a href="../engineering.html">Engineering</a><a href="../use-cases.html">Use Cases</a><a href="../changelog.html">Changelog</a><a href="../blog.html">Journal</a></nav><div class="header-actions"><a class="language-switch" href="../zh/journal/how-a-complaint-became-a-digital-transformation.html" lang="zh-CN">中文</a><a class="nav-cta" href="https://github.com/ericann/WYE">GitHub ↗</a></div></header>
+<main><article class="article-wrap">
+<p class="meta">BEYOND IMPLEMENTATION · SALESFORCE PRACTICE</p>
+<h1>How a Complaint Became an Enterprise Digital Transformation Project</h1>
+<p class="dek">A missing laptop looked like a dispute over responsibility. The more useful question was why the organization could not reconstruct where an asset had been, who had held it, and when that changed.</p>
+<p class="byline">Wye Journal · English edition · <a href="https://www.linkedin.com/pulse/how-complaint-became-enterprise-digital-transformation-%E5%AF%8C-%E5%AE%89-iybqe">Originally published on LinkedIn</a></p>
+
+<h2>Behind a complaint there may be more than a dispute over responsibility</h2>
+<p>“The laptop was being installed, and then it went missing. It was lost in your department.”</p>
+<p>This was something I heard during a conversation with the asset management lead at a company. At first it sounded like a dispute between departments: a laptop was missing, so which department was responsible, and who should be held accountable?</p>
+<p>What interested me more was a different question. The device had already been registered inside the company’s management system. Why was it still so difficult to establish the asset’s location, its movement history, and where responsibility actually sat?</p>
+<p>I did not immediately attribute the problem to a department failing to manage its assets, or to an individual failing to look after a device. Even if someone could be identified for this particular incident, similar problems would recur as long as movements between people and departments were not continuously recorded.</p>
+<p>I began to suspect that the real gap was not in any individual handover, but in the company’s ability to maintain visibility into asset status and changes of responsibility over time. That complaint prompted me to look at asset management again. Perhaps the real problem was not one missing laptop, but the absence of effective management across the asset lifecycle.</p>
+
+<h2>Looking beyond a missing device to understand the management problem</h2>
+<p>The first incident involved a single missing laptop. Design a solution around that incident alone and the answer is easy but narrow: more registration requirements, better search, another handover form.</p>
+<p>Those measures can improve individual steps without touching the underlying problem. So I moved the focus from an individual device to the whole asset process. From entering the company, to assignment, transfer between departments, return and disposal, an asset’s status and accountability keep changing.</p>
+<p>Asset managers need more than basic asset information. They need to know:</p>
+<ul>
+<li>What is the asset’s current status?</li>
+<li>Who holds it now, and which department does it belong to?</li>
+<li>What movements and status changes has it gone through?</li>
+<li>Does every handover have a corresponding record?</li>
+<li>When something goes wrong, can the history reconstruct what happened?</li>
+</ul>
+<p>When this information is fragmented, having asset records inside a system does not mean the organization has real visibility into its assets.</p>
+<p>The distinction matters. Asset registration tells an organization what it owns. Asset management has to go further and explain where an asset is, who is responsible for it, and what changed along the way. Only by connecting current status with movement history does a static inventory become continuous visibility.</p>
+<p>That is how I redefined the problem: not one missing device, but the missing continuity in managing asset information, status and accountability as assets move through the organization.</p>
+
+<h2>A new system is not always the answer</h2>
+<p>Once the problem was defined, the next step was to decide how to address it.</p>
+<p>The company already ran SAP, and the asset management department already held Salesforce user licenses. My assessment was that a standalone asset management platform was not needed.</p>
+<p>A new business scenario does not automatically require a new system. Beyond the initial build, a new platform brings data maintenance, user adoption and ongoing operating cost. If existing systems can already carry the relevant responsibilities, I would first look at how they can work together to deliver the capability.</p>
+<p>The initial direction followed that reasoning: keep SAP’s responsibilities where they belong, use Salesforce as the unified access and inquiry interface for asset managers, and let REST APIs carry the collaboration between the two.</p>
+<p>I did not see this as copying data from SAP into Salesforce. Synchronizing data may improve access to information, but it does not resolve the fragmentation of the process. What was needed was an asset-centered view that connects the relevant information: from a single asset, a manager should reach its basics, current status, holder, department and movement history.</p>
+<p>That meant the responsibilities of each system had to be defined: how data relates, which information comes from the existing system, and which management capabilities belong in Salesforce. My preference was to let existing systems keep what they are suited for, and create new capability through collaboration, rather than standing up a platform for one more scenario.</p>
+<p>This was not only a technical decision. It weighed existing investment, delivery cost and long-term maintenance.</p>
+
+<h2>The MVP should not be so small that it loses its purpose</h2>
+<p>With the direction set, the next question was how much the first phase should include.</p>
+<p>If the only goal were to minimize scope, we could ship registration, current status and a search interface, and leave movement history for a later release. From a delivery perspective that is certainly lighter. But it creates a structural problem: we would be able to see an asset’s current status without being able to explain how it got there.</p>
+<p>The original complaint was exactly this. Without historical records and accountability tracking, the system still could not answer the question that started the conversation. In other words, we might build an asset lookup tool without solving asset management.</p>
+<p>So I did not think the MVP should be split purely by development complexity. The better question is which capabilities the solution needs in order to fulfil its purpose. On that basis, the first phase had to include:</p>
+<ul>
+<li>Basic asset information and current status</li>
+<li>Current holder and department ownership</li>
+<li>Historical movement records</li>
+<li>Status changes and movement accountability</li>
+<li>A unified asset inquiry interface</li>
+</ul>
+<p>Current status and movement history should not land in different phases. They answer two complementary questions: what is happening to this asset now, and how did it reach this state. Without both, the first phase does not provide a foundation for asset management.</p>
+<p>More advanced capabilities — detecting abnormal transfers, overdue returns, asset recovery checks when employees leave — can follow in later phases.</p>
+<p>My view of an MVP is simple: reduce the scope of a solution, but do not remove the capabilities that are essential to solving the underlying problem. That was also the basis for separating phase one from later work: establish the core management capability first, then introduce proactive monitoring and exception handling.</p>
+
+<h2>From a complaint to an approved initiative</h2>
+<p>After the initial discussions and solution planning, the asset management lead supported the direction, the initiative was formally approved, and it secured resources for three consultants.</p>
+<p>From a single complaint to a redefined problem, a shaped solution and organizational support, the situation had undergone an important transformation. What had started as an everyday departmental issue — hard to quantify and easy to overlook — became an enterprise initiative with a clear objective, direction and implementation scope.</p>
+<p>Looking back, had we treated it as an isolated incident, the solution might have been limited to another registration requirement, better search, or one more handover procedure. By examining it more closely, the scope changed: instead of responsibility for one missing laptop, we began addressing a management mechanism that could continuously track asset status, movement and accountability.</p>
+<p>This reinforced something I have come to believe. Enterprise digital initiatives do not always begin with clearly defined requirements. A business need does not necessarily arrive as a well-written requirements document. It may begin with a complaint, a dispute, or a recurring frustration that nobody has properly addressed.</p>
+<p>The value of professional work is not limited to finding solutions for problems that have already been defined. It also lies in recognizing what is worth solving while the problem is still unclear, identifying the capabilities required to address it, and finding a practical path forward.</p>
+
+<div class="article-callout"><strong>Wye</strong> is a Salesforce workspace for multi-org operations and metadata-aware analysis. Explore the <a href="../features.html">product features</a> and the <a href="../engineering.html">engineering notes</a>.</div>
+<div class="article-nav"><a href="../blog.html">← Back to Journal</a><a href="../zh/journal/how-a-complaint-became-a-digital-transformation.html" lang="zh-CN">阅读中文版 →</a></div>
+</article></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="../">Wye</a><span>Salesforce Workspace</span><div><a href="../privacy.html">Privacy</a><a href="https://github.com/ericann/WYE">GitHub</a></div></div><div class="wrap copyright">© 2026 Wye. Built for Salesforce professionals.</div></footer>
+</body></html>
