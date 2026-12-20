@@ -1,4 +1,43 @@
-# Wye — Salesforce Workspace for Org Intelligence
+<h1 align="center">Wye — Salesforce Workspace</h1>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/wye-salesforce-workspace/ogblpnkmpfnmoefcekdfjgiocjdfdpam"><img src="https://img.shields.io/badge/Add%20to%20Chrome-Wye-1f6f8b?logo=googlechrome&logoColor=white" alt="Add Wye to Chrome"></a>
+  <a href="https://ericann.github.io/wye/"><img src="https://img.shields.io/badge/Website-ericann.github.io%2Fwye-0f2a33" alt="Official website"></a>
+  <a href="https://ericann.github.io/wye/documentation.html"><img src="https://img.shields.io/badge/Docs-documentation-4a5b63" alt="Documentation"></a>
+</p>
+
+<p align="center"><strong>One workspace across every Salesforce Org — and answers to “why can’t this user open this record” that come from actual record access, not from guessing in Setup.</strong></p>
+
+<p align="center">一个跨所有 Salesforce Org 的工作空间。“这个用户为什么打不开这条记录”——答案来自记录级实际访问，而不是在 Setup 里猜。</p>
+
+![Wye workspace — SOQL editor, current Org and working context in one surface](docs/assets/journal/wye2-architecture-evolution.jpg)
+
+## What it does today | 当前已交付的能力
+
+- **Multi-Org workspace** — Development, UAT, Production, Sandbox and client Orgs in one place, with the target Org and execution context always explicit.  
+  **多 Org 工作空间** — 把开发、UAT、生产、Sandbox 和客户 Org 放在同一处，目标 Org 与执行上下文始终明确。
+- **Permission Intelligence** — explains effective access by connecting permission providers, PSG composition and Muting, object permissions, field-level security and supported record-access evidence. Four perspectives: User Access, User Compare, Resource Exposure, Record Exposure.  
+  **权限智能** — 连接权限来源、PSG 组件与 Muting、对象权限、字段级安全与记录访问证据，解释有效访问。四个视角：User Access、User Compare、Resource Exposure、Record Exposure。
+- **Everyday operations** — SOQL, REST and Bulk workflows without leaving the workspace.  
+  **日常操作** — SOQL、REST 与 Bulk 流程，不离开工作空间。
+
+![Permission Intelligence — evidence before conclusions](docs/assets/journal/why-read-03-permission-facts.jpg)
+
+## Install | 安装
+
+1. **[Add Wye from the Chrome Web Store](https://chromewebstore.google.com/detail/wye-salesforce-workspace/ogblpnkmpfnmoefcekdfjgiocjdfdpam)** — free, published by a verified Chrome Web Store publisher.
+2. Open the side panel and connect your first Org.
+3. Follow **[Start here](https://ericann.github.io/wye/start-here.html)** for the first supported operation.
+
+1. **[从 Chrome 应用商店安装 Wye](https://chromewebstore.google.com/detail/wye-salesforce-workspace/ogblpnkmpfnmoefcekdfjgiocjdfdpam)** — 免费，由 Chrome 应用商店已验证的发行者发布。
+2. 打开侧边栏，连接第一个 Org。
+3. 按 **[Start here](https://ericann.github.io/wye/start-here.html)** 完成第一次受支持的操作。
+
+Found a case where the permission analysis is wrong? Open an issue with the reproduction: https://github.com/ericann/wye/issues — wrong answers about access are the most valuable bug reports this project can get.
+
+如果权限分析在你的 Org 上算错了，请带复现步骤开 Issue：https://github.com/ericann/wye/issues访问结论算错，是这个项目最需要的缺陷报告。
+
+---
 
 **English | 中文**
 
