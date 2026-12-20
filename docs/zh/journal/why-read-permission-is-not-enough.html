@@ -14,7 +14,7 @@
 <title>为什么用户明明拥有 Read 权限，却仍然无法访问一条 Record？ — Wye</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../site.css">
 <style>
-.article-wrap{max-width:860px;margin:0 auto;padding:52px 24px 88px}.article-wrap h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.18;letter-spacing:-.035em;margin:.5rem 0 1.2rem}.article-wrap h2{margin:2.8rem 0 .8rem;font-size:1.65rem;letter-spacing:-.02em}.article-wrap h3{margin:1.8rem 0 .5rem}.article-wrap p,.article-wrap li{font-size:1.04rem;line-height:1.95;color:#35434a}.article-wrap .dek{font-size:1.2rem;color:#52636b;line-height:1.8}.article-wrap .byline{font-size:.88rem;color:#78868c}.article-wrap figure{margin:2rem 0;padding:0}.article-wrap figcaption{font-size:.9rem;color:#64747b;margin-top:.65rem;line-height:1.7}.evidence-placeholder{border:1px dashed #9aaeb5;background:#f3f7f8;border-radius:12px;min-height:145px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;color:#52636b}.evidence-placeholder strong{font-size:.9rem;letter-spacing:.08em;color:#31515e}.evidence-placeholder span{font-size:.86rem;margin-top:.45rem}.article-callout{border-left:3px solid #477f91;padding:14px 20px;margin:1.7rem 0;background:#f4f8f9;color:#35434a}.article-wrap ul{padding-left:1.4rem}.article-wrap a{color:#286b83}.article-nav{display:flex;justify-content:space-between;gap:20px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #dce4e7}
+.article-wrap{max-width:860px;margin:0 auto;padding:52px 24px 88px}.article-wrap h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.18;letter-spacing:-.035em;margin:.5rem 0 1.2rem}.article-wrap h2{margin:2.8rem 0 .8rem;font-size:1.65rem;letter-spacing:-.02em}.article-wrap h3{margin:1.8rem 0 .5rem}.article-wrap p,.article-wrap li{font-size:1.04rem;line-height:1.95;color:#35434a}.article-wrap .dek{font-size:1.2rem;color:#52636b;line-height:1.8}.article-wrap .byline{font-size:.88rem;color:#78868c}.article-wrap figure{margin:2rem 0;padding:0}.article-wrap figure img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border:1px solid #dce4e7;border-radius:10px;background:#fff}.article-wrap figcaption{font-size:.9rem;color:#64747b;margin-top:.65rem;line-height:1.7}.article-callout{border-left:3px solid #477f91;padding:14px 20px;margin:1.7rem 0;background:#f4f8f9;color:#35434a}.article-wrap ul{padding-left:1.4rem}.article-wrap a{color:#286b83}.article-nav{display:flex;justify-content:space-between;gap:20px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #dce4e7}
 </style>
 </head>
 <body>
@@ -29,37 +29,43 @@
 <p>一个成熟的 Salesforce 项目通常不会只有一个环境。交付团队可能需要在 DEV、INT、STAGE、UAT 和 PROD 之间推进，同时还存在多个 Sandbox，分别承担并行开发、集成测试、缺陷复现或版本准备等工作。</p>
 <p>从流程图上看，这条路径很清楚：在 DEV 完成配置，在 INT 验证，在 STAGE 和 UAT 持续测试，最终部署到 Production。但实际情况要复杂得多：每个环境中的 Metadata、数据和配置都可能处于不同的时间点。UAT 发现问题后，团队可能需要沿着环境链路回溯变更；而 Rollback 也不只是简单地“退回上一步”，它意味着需要还原当时部署到了哪个 Org、部署了什么，以及那个时刻的配置状态。</p>
 <p>当我们需要在多个 Org 之间频繁切换时，工作上下文很容易丢失。当前打开的是哪个 Sandbox？这是 INT 还是 UAT？某个 Field 是在当前环境创建的，还是只存在于另一个环境？浏览器标签页能告诉我们 Salesforce 已经打开，却不一定能帮助我们持续掌握整个项目的环境关系。</p>
-<figure><div class="evidence-placeholder"><strong>截图 SS1 · MULTI-ORG WORKSPACE</strong><span>在此放置 Wye Workspace 截图：展示多个已连接 Org、Alias/Group，以及当前激活的 Org。</span></div><figcaption>SS1. Multi-Org Workspace：当前 Org 与其他环境同时可见，让正在操作的环境上下文始终明确。</figcaption></figure>
+<figure><img src="../../assets/journal/why-read-01-org-context.jpg" alt="Wye 侧边栏与 Salesforce 记录页并列显示，可看到已连接 Org 列表与当前激活 Org" width="624" height="400" loading="lazy"><figcaption>SS1. Workspace 与 Salesforce 页面同时可见：不必回到连接列表，也能一眼确认当前操作的是哪个 Org。</figcaption></figure>
 <p>这不只是便利性问题。环境不明确，就会增加在错误 Org 中检查或修改配置的风险。在 Workspace 中通过可识别的 Alias 和分组保持当前 Org 可见，可以为操作者提供一个稳定的参照点。</p>
 
 <h2>一个很小的 Metadata 问题，也可能打断整个工作过程</h2>
 <p>再看一个更日常的场景：你正在检查一条 Record、一个 Flow 或某项对象配置，只是想确认某个 Field 的 API Name。信息本身并不难找，但你可能需要离开当前页面，进入 Setup 或 Object Manager，找到字段定义，再回到刚才的工作位置。</p>
 <p>这种中断在开发、实施和支持过程中不断重复。问题并不是 Salesforce 缺少 Metadata，而是理解当前对象所需要的信息，经常与问题发生的位置分离。</p>
-<figure><div class="evidence-placeholder"><strong>截图 SS2 · SHOW API</strong><span>在此放置 Wye 界面截图：展示在当前工作上下文中显示 Field API Name。</span></div><figcaption>SS2. Show API：直接在用户当前工作的上下文中显示 Field API Name，避免为了一个快速确认动作而跳转到其他页面。</figcaption></figure>
 <p>让 Metadata 更容易被检查，可以减少不必要的上下文切换，也能让团队沟通更加准确：讨论的是实际 API Name，而不是翻译后的 Label 或名称相近的另一个 Field。</p>
 
 <h2>Object Read 并不意味着可以访问每一条 Record</h2>
 <p>再看一个常见的支持问题：用户明明拥有某个 Object 的 Read 权限，却依然无法打开其中一条 Record。人们很容易继续检查 Profile 或 Permission Set，因为 Read 权限就显示在那里。但对象级权限和记录级访问回答的是两个不同的问题。</p>
 <p>Profile、Permission Set 和 Permission Set Group 共同影响用户的 Object 与 Field 权限，决定用户能否使用某个对象，以及能够访问哪些字段。Record 是否可见，则需要结合 Org 的 Sharing Model 和适用于这条 Record 的访问路径单独判断。根据具体配置，这些路径可能涉及 Organization-Wide Defaults、Record Ownership、Role Hierarchy、Sharing Entries，以及其他受支持的 Sharing 机制。</p>
 <p>因此，正确的问题不只是“这个用户有没有 Object Read？”，还包括“是什么机制让这个用户能够访问这条 Record？”如果没有适用的记录级授权路径，那么 Object Read 本身并不会让一条 Private Record 自动变得可见。</p>
-<figure><div class="evidence-placeholder"><strong>截图 SS3 · RECORD EXPOSURE</strong><span>在此放置 Record Exposure 结果截图：展示 User × Record 的访问结果矩阵。</span></div><figcaption>SS3. Record Exposure：将用户与指定 Records 放在同一视图中比较，检查最终访问结果，而不是假设 Object Permission 就等于 Record Visibility。</figcaption></figure>
+<figure><img src="../../assets/journal/why-read-02-access-table.jpg" alt="三个用户对 Project Alpha 与 Project Beta 的访问结果表格，分别显示 Read、Read / Edit 与 No Access" width="737" height="193" loading="lazy"><figcaption>SS2. 同一个对象、同一套权限集，三个用户、两条记录，得到三种不同结果。</figcaption></figure>
 
 <h2>从查看权限设置，到解释最终访问结果</h2>
 <p>Wye 的 Permission Intelligence 正是围绕这个区别展开的。它不把某个 Permission Checkbox 当作最终答案，而是将用户权限与记录级证据结合起来分析。目标是展示最终有效访问结果，并让支撑结果的访问路径可以被检查和理解。</p>
-<p>用一个具体例子来看。在测试 Org 中，我们针对同一条记录 <strong>Project Alpha</strong>，分别分析两个用户：</p>
+<p>用一个具体例子来看。在测试 Org 中，对象 <code>wye__Project__c</code> 使用 Private 默认值，其中两条记录属于不同用户：<strong>Project Alpha</strong> 属于 Lab_A_Rep_A，<strong>Project Beta</strong> 属于 Lab_A_Manager。</p>
+<p>用三个用户分别分析这两条记录，得到三种不同结果：</p>
 <ul>
-<li><strong>Lab_A_Manager</strong> —— 最终有效记录访问权限为 <strong>Read · Edit</strong>。</li>
-<li><strong>Lab_A_Rep_A</strong> —— 最终结果为 <strong>No Access</strong>，尽管该用户通过 Profile 和 Permission Set 已经拥有 Object Read。</li>
+<li><strong>Lab_A_Manager</strong> —— 两条记录都是 <strong>Read · Edit</strong>。在 Project Beta 上路径是 Record Ownership；在 Project Alpha 上该用户既不是 Owner，也没有任何共享行，路径来自 Role Hierarchy，因为 Manager 的角色是 Owner 角色的父级。</li>
+<li><strong>Lab_A_Rep_A</strong> —— Project Alpha 为 <strong>Read</strong>（本人是 Owner），Project Beta 为 <strong>No Access</strong>（既非 Owner，也没有共享给他）。</li>
+<li><strong>Lab_A_Rep_B</strong> —— Project Alpha 为 <strong>Read</strong>（Manual Share，Read 级别），Project Beta 为 <strong>Read · Edit</strong>（Manual Share，Edit 级别）。</li>
 </ul>
-<p>差异来自记录级证据。Manager 具备符合条件的访问路径，包括 Record Ownership 和 Manual Share。Ownership 路径中存在一个 Delete candidate，但由于缺少必需的 Object Delete 权限，该候选权限不能成为有效结果（<code>OBJECT_DELETE_REQUIRED</code>）。Manual Share 路径则在满足前置条件时支持 Read 和 Edit。</p>
-<p>对于 Lab_A_Rep_A，Object Read 确实存在，但在 Project Alpha 的评估证据中，没有找到正向的记录级授权路径。因此，最终结果不是一个模糊的“权限配置有问题”，而是明确区分了哪一层权限已经满足、哪一层没有得到授权，以及为什么两个用户对同一条 Record 得到了不同结果。</p>
-<figure><div class="evidence-placeholder"><strong>截图 SS4 · PERMISSION FACTS LIST</strong><span>在此放置 Project Alpha 结果截图：并列展示 Lab_A_Manager 与 Lab_A_Rep_A 的最终访问权限及证据路径。</span></div><figcaption>SS4. Project Alpha：对比 Lab_A_Manager 与 Lab_A_Rep_A 的有效记录访问结果及其访问路径。</figcaption></figure>
+<p>差异全部来自记录级证据，而最终结果会被两层中更弱的那一层截断：</p>
+<ul>
+<li><strong>Owner 不等于可编辑。</strong>Lab_A_Rep_A 是 Project Alpha 的 Owner，但对象上只有 Read 权限，最终有效结果仍然是 Read。</li>
+<li><strong>Manual Share 是上限，不是下限。</strong>Lab_A_Rep_B 在对象上有 Edit 和 Delete，但对 Project Alpha 的 Read 级共享仍然把他限制在 Read。</li>
+<li><strong>Delete 需要独立的权限。</strong>Manager 在 Project Beta 的 Ownership 路径上存在 Delete candidate，但由于缺少必需的 Object Delete 权限，该候选不生效（<code>OBJECT_DELETE_REQUIRED</code>）。</li>
+</ul>
+<p>所以最终结果不是一句模糊的“权限配置有问题”，而是明确指出哪一层满足、哪一层没有授权，以及两个用户为什么会在同一个对象上得到不同结果。</p>
+<figure><img src="../../assets/journal/why-read-03-permission-facts.jpg" alt="Project Alpha 的 Permission Facts List，显示 Lab_A_Manager 为 Read / Edit、Lab_A_Rep_A 为 Read，以及各自背后的访问路径" width="624" height="400" loading="lazy"><figcaption>SS3. Project Alpha 在 Permission Facts 视图中的结果：每一个有效结论都挂在产生它的路径上，被截断的路径会说明原因。</figcaption></figure>
 <p>这就是展示配置与解释结果之间的区别。最终访问结果应当能够追溯到具体证据；对于不受支持或无法取得的证据，也不应该悄悄将其转化为确定结论。</p>
 
 <h2>Workspace 本身也是分析过程的一部分</h2>
 <p>这些问题其实彼此关联。Permission Analysis 只有在操作者明确知道当前分析的是哪个 Org 时才有意义；Metadata 检查如果能够贴近当前对象和字段，就更容易融入日常工作；而当分析结果需要进一步排查时，用户既需要看到最终结果，也需要理解支撑它的证据。</p>
 <p>Wye 将这些工作放在同一个 Workspace 中：通过 Alias 和 Group 管理多个 Salesforce Org；在操作过程中持续显示当前激活的 Org；在上下文中查看 Field API Name；并基于证据分析 Object、Field 和 Record Access。Workspace 上下文不是工具周围的装饰，它帮助操作者在整个过程中始终能够回答一个基本问题：<em>我现在正在对哪个环境进行操作？</em></p>
-<figure><div class="evidence-placeholder"><strong>截图 SS5 · WORKSPACE PERMISSION ENTRY</strong><span>在此放置从 Wye Workspace 打开 Permission 后的初始视图，保留当前激活 Org 的上下文。</span></div><figcaption>SS5. Wye Workspace：Permission Intelligence 的初始视图及当前 Org 上下文。该截图用于展示分析入口和当前环境，不代表自动恢复历史状态。</figcaption></figure>
+<figure><img src="../../assets/journal/why-read-04-analysis-entry.jpg" alt="Permission Intelligence 初始视图，展示分析场景卡片，标题栏中保留当前激活 Org" width="624" height="400" loading="lazy"><figcaption>SS4. 分析入口：当前 Org 始终留在标题栏，用户、对象、记录的范围由使用者显式提供，而不是由系统猜测。</figcaption></figure>
 
 <h2>Beyond Implementation：走向 Metadata-driven Intelligence</h2>
 <p>长期方向并不是简单地增加一组工具。Salesforce 的实际行为来自 Metadata 及其相互关系：Objects、Fields、Permissions、Sharing Configuration、Automation，以及它们所在的 Org。孤立地查看其中某一个设置，往往无法解释系统为什么会表现出当前的行为。</p>
